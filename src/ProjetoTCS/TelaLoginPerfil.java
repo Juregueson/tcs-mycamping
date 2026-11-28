@@ -8,11 +8,9 @@ import java.awt.Insets;
 import javax.swing.JOptionPane;
 import java.sql.*;
 import AcessoDados.AcessoDados;
+import AcessoDados.SessaoUsuario;
 
-/**
- *
- * @author ALUNO
- */
+
 public class TelaLoginPerfil extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaLoginPerfil.class.getName());
@@ -36,10 +34,15 @@ public class TelaLoginPerfil extends javax.swing.JFrame {
             if (rs.next()){
                 //coloca o nome no menu
                 JOptionPane.showMessageDialog(this, "Login bem sucedido!");
-                TelaHome.mnPerfil.setText(rs.getString(3));
+                TelaHome.mnPerfil.setText(rs.getString("dsNome"));
                 //FAZER O NOME DO PERFIL ATUALIZAR EM TODAS AS TELAS
                 //TelaPontos.mnPerfil.setText(rs.getString(3));
                 //TelaVisaoPonto.mnPerfil.setText(rs.getString(3));
+                String cdChaveUsuario = "0";
+                cdChaveUsuario = rs.getString(1);
+                SessaoUsuario.cdUsuarioLogado = rs.getInt("cdUsuarioPK");
+                SessaoUsuario.strUsuarioLogado = rs.getString("dsNome");
+                System.out.println(cdChaveUsuario);
                 TelaHome.btnHomeCadastro.setEnabled(true);
                 this.dispose();
             }else {

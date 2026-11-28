@@ -4,38 +4,101 @@
  */
 package ProjetoTCS;
 
+import AcessoDados.AcessoDados;
+import AcessoDados.SessaoUsuario;
 import java.sql.*;
 import javax.swing.JOptionPane;
+import java.io.*;
+import java.util.*;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import javax.swing.*;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
-/**
- *
- * @author ALUNO
- */
 public class TelaCadastroPonto extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaCadastroPonto.class.getName());
-
+    private final java.util.List<File> fotosSelecionadas = new ArrayList<>();
+    private static final int MAX_FOTOS = 5;
+    
     Connection conexao = null; //variável da conexão
     PreparedStatement pst = null; //variável que pega os comandos e executa
     ResultSet rs = null; //variável que pega o resultado do comando
     
+    private void escolherFotos() {
+        JFileChooser fc = new JFileChooser();
+        fc.setMultiSelectionEnabled(true);
+        fc.setFileFilter(new FileNameExtensionFilter("Imagens (jpg, png)", "jpg", "jpeg", "png"));
+        if (fc.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+
+        for (File f : fc.getSelectedFiles()) {
+            if (fotosSelecionadas.size() >= MAX_FOTOS) {
+                JOptionPane.showMessageDialog(this, "Máximo de " + MAX_FOTOS + " fotos.");
+                break;
+            }
+            fotosSelecionadas.add(f);
+        }
+        atualizaPreview();
+    }
+    
+    private void atualizaPreview() {
+        if (fotosSelecionadas.isEmpty()) {
+            lblFotos.setIcon(null);
+            lblFotos.setText("Clique para inserir fotos");
+            return;
+        }
+        try {
+            BufferedImage img = ImageIO.read(fotosSelecionadas.get(0));
+            lblFotos.setIcon(new ImageIcon(escala(img, lblFotos.getWidth() - 4, lblFotos.getHeight() - 4)));
+            lblFotos.setText("");
+            lblFotos.setToolTipText(fotosSelecionadas.size() + " foto(s) selecionada(s)");
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Não foi possível ler a imagem.");
+        }
+    }
+    
+    // mantém a proporção dentro de largura x altura
+    private java.awt.Image escala(BufferedImage img, int maxW, int maxH) {
+        double f = Math.min((double) maxW / img.getWidth(), (double) maxH / img.getHeight());
+        f = Math.min(f, 1.0);
+        return img.getScaledInstance((int) (img.getWidth() * f), (int) (img.getHeight() * f),
+                java.awt.Image.SCALE_SMOOTH);
+    }
+
+    // lê o arquivo, reduz para no máximo 1280x960 e devolve JPEG em bytes
+    private byte[] arquivoParaBytes(File arquivo) throws IOException {
+        BufferedImage original = ImageIO.read(arquivo);
+        if (original == null) throw new IOException("Arquivo não é uma imagem válida: " + arquivo.getName());
+        java.awt.Image reduzida = escala(original, 1280, 960);
+        BufferedImage saida = new BufferedImage(reduzida.getWidth(null), reduzida.getHeight(null),
+                BufferedImage.TYPE_INT_RGB); // RGB, porque JPEG não aceita transparência
+        saida.getGraphics().drawImage(reduzida, 0, 0, null);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ImageIO.write(saida, "jpg", baos);
+        return baos.toByteArray();
+    }
+
     public void fazCadastro() {
         String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String strCNPJ = txtCNPJ.getText();
         String strNome = txtNome.getText();
         String strLocalizacao = txtLocalizacao.getText();
-        // PEGAR O VALOR DA LISTA E DEIXAR EM STRING(?) String strCaracteristicas= lstCaracteristicas.getText();
+        java.util.List<String> strCaracSelecionadas = lstCaracteristicas.getSelectedValuesList();
+        String strCaracteristicas = String.join(";", strCaracSelecionadas);
         String strDescricao = txaDescricao.getText();
         String strContato = txtContato.getText();
-        // DEFINIR COMO PEGAR O VALOR BOOLEANO String boolAgendamento = 
+        boolean boolAgendamento = ckbAgendamento.isSelected();
         
         if (strCNPJ.isEmpty() || strNome.isEmpty() || strLocalizacao.isEmpty() || //strCaracteristicas.isEmpty() ||
-            strDescricao.isEmpty() || strContato.isEmpty()){
+            strDescricao.isEmpty() || strContato.isEmpty() || strCaracSelecionadas.isEmpty()){
             //Validação
             JOptionPane.showMessageDialog(null, "Campos OBRIGATÓRIOS NÃO informados!");   
         }
         
+        if (fotosSelecionadas.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Insira ao menos uma foto!");
+        }
         
         //if (!validaCNPJ(strCNPJ)) {
         //JOptionPane.showMessageDialog(this, "CPF inválido!");
@@ -44,36 +107,54 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
     
         else {
             try {
-                pst = conexao.prepareStatement(sql);
+                conexao.setAutoCommit(false);
+                
+                pst = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
                 //Preparação do comando para definir os valores
-                // pst.setString(1, PEGAR A CHAVE ESTRANGEIRA DO USUÁRIO QUE FEZ CADASTRO); //1 = t_usuarios_cdUsuarioPK
+                pst.setInt(1,SessaoUsuario.cdUsuarioLogado); //1 = t_usuarios_cdUsuarioPK
                 pst.setString(2,strCNPJ.replaceAll("\\D", "")); //2 = cdCNPJ
                 pst.setString(3,strNome); //3 = dsNome
                 pst.setString(4,strLocalizacao); //4 dsEndereco
-                //COLOCAR AS INFORMAÇÕES SELECIONADAS DA LISTA NO BANCO pst.setString(5,strCaracteristicas); //5 = dsCaracteristicas
+                pst.setString(5,strCaracteristicas); //5 = dsCaracteristicas
                 pst.setString(6,strDescricao); //6 = dsDescricao
                 pst.setDouble(7, 5.0); //7 = dbNota
                 pst.setString(8, strContato); //8 = nmContato
-                //pst.setBoolean(9, boolAgendamento); //9 = bnAgendamento
+                pst.setBoolean(9, boolAgendamento); //9 = bnAgendamento
                 //Determinação se a inclusão funcionou
                 //pst. CONSEGUIR INSERIR IMAGEM NO BANCO
                 int flagCadastro = pst.executeUpdate();
+                
                 if (flagCadastro > 0){
                     JOptionPane.showMessageDialog(this, "Seu cadastro foi realizado com sucesso! Seu ponto está disponível para consulta");
+                    conexao.commit();
                     this.dispose();
                 }else {
                     JOptionPane.showMessageDialog(this, "Houve um erro na inclusão dos dados no banco.");
                 }
+                
             }catch(Exception varERRO) {
+                try {conexao.rollback();} catch (SQLException ignorado) {
                 JOptionPane.showMessageDialog(this, "Erro no banco de dados nessa tela: " +varERRO.toString());
                 System.out.println("Erro no banco de dados nessa tela: " +varERRO.toString());
+            }   finally {
+                    try{ conexao.setAutoCommit(true); } catch (SQLException ignorado){}
             }
         }
     }
+}
     
     public TelaCadastroPonto() {
         initComponents();
         scpCadastroPonto.getVerticalScrollBar().setUnitIncrement(16);
+        lblFotos.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        lblFotos.setHorizontalAlignment(SwingConstants.CENTER);
+        lblFotos.setText("Clique para inserir fotos");
+        lblFotos.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                escolherFotos();
+            }
+        });
     }
 
     /**
@@ -95,6 +176,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         btnCadastrar = new javax.swing.JButton();
         scpDescricao = new javax.swing.JScrollPane();
         txaDescricao = new javax.swing.JTextArea();
+        lblDicaCarac = new javax.swing.JLabel();
         scpCaracteristicas = new javax.swing.JScrollPane();
         lstCaracteristicas = new javax.swing.JList<>();
         ckbAgendamento = new javax.swing.JCheckBox();
@@ -161,6 +243,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         btnCadastrar.setBackground(new java.awt.Color(245, 122, 0));
         btnCadastrar.setText("Cadastrar");
         btnCadastrar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
+        btnCadastrar.addActionListener(this::btnCadastrarActionPerformed);
         pnCadastroPonto.add(btnCadastrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 1010, 260, 60));
 
         scpDescricao.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
@@ -175,6 +258,11 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         scpDescricao.setViewportView(txaDescricao);
 
         pnCadastroPonto.add(scpDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 370, 380, 330));
+
+        lblDicaCarac.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblDicaCarac.setForeground(new java.awt.Color(255, 255, 255));
+        lblDicaCarac.setText("Dica: Segure Ctrl e aperte nas características para selecionar várias!");
+        pnCadastroPonto.add(lblDicaCarac, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 710, 460, -1));
 
         scpCaracteristicas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
 
@@ -303,8 +391,12 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
 
     private void ckbAgendamentoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ckbAgendamentoActionPerformed
         // TODO add your handling code here:
-        boolean boolAgendamento = true;
     }//GEN-LAST:event_ckbAgendamentoActionPerformed
+
+    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        // TODO add your handling code here:
+        fazCadastro();
+    }//GEN-LAST:event_btnCadastrarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -340,6 +432,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
     private javax.swing.JLabel lblContato;
     private javax.swing.JLabel lblDescricao;
     private javax.swing.JLabel lblDescricao1;
+    private javax.swing.JLabel lblDicaCarac;
     private javax.swing.JLabel lblFotos;
     private javax.swing.JLabel lblFundo;
     private javax.swing.JLabel lblLocalizacao;

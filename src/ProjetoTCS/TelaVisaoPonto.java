@@ -4,17 +4,61 @@
  */
 package ProjetoTCS;
 
-/**
- *
- * @author Pedro
- */
+import AcessoDados.AcessoDados;
+import java.sql.*;
+import javax.swing.JOptionPane;
+import AcessoDados.SessaoUsuario;
+import javax.swing.ImageIcon;
+
 public class TelaVisaoPonto extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaVisaoPonto.class.getName());
+    private final java.util.List<byte[]> fotos = new java.util.ArrayList<>();
+    private int fotoAtual = 0;
+    
+    Connection conexao = null; //variável da conexão
+    PreparedStatement pst = null; //variável que pega os comandos e executa
+    ResultSet rs = null; //variável que pega o resultado do comando
+    
+    private void carregaFotos(int cdPonto) {
+        fotos.clear();
+        String sql = "SELECT blFotos FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK";
+        try {
+            pst = conexao.prepareStatement(sql);
+            pst.setInt(1, cdPonto);
+            rs = pst.executeQuery();
+            while (rs.next()) {
+                fotos.add(rs.getBytes("imgFoto"));
+            }
+            //ATENÇÃO:QUALQUER ERRO NAS IMAGENS OLHE AQUI PRIMEIRO!!!
+            }catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao carregar fotos: " + e);
+            }
+        fotoAtual = 0;
+        mostraFoto();
+    }
 
-    /**
-     * Creates new form TelaVisaoPonto
-     */
+    private ImageIcon bytesParaIcone(byte[] dados, int w, int h) {
+        try {
+            java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(dados));
+            double f = Math.min((double) w / img.getWidth(), (double) h / img.getHeight());
+            return new ImageIcon(img.getScaledInstance((int) (img.getWidth() * f),
+                    (int) (img.getHeight() * f), java.awt.Image.SCALE_SMOOTH));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void mostraFoto() {
+        if (fotos.isEmpty()) {
+            lblImg1.setIcon(null);
+            lblImg1.setText("Sem fotos");
+            return;
+        }
+        lblImg1.setText("");
+        lblImg1.setIcon(bytesParaIcone(fotos.get(fotoAtual), 496, 266)); // tamanho da lblImg1 (500x270)
+    }
+    
     public TelaVisaoPonto() {
         initComponents();
         spVisaoPonto.getVerticalScrollBar().setUnitIncrement(16);
@@ -23,8 +67,38 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         lblImg1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0,0,0), 2));
         txaCaracteristicas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0,0,0), 2));
         txaDescricao.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0,0,0), 2));
+        mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
     }
 
+    public void carregaPonto(int cdPonto) {
+        String sql = "SELECT dsNome, dsCaracteristicas, bnAgendamento FROM dbaustra.t_pontos WHERE cdPontoPK = ?"; //COLOCAR O RESTANTE DAS COISAS DEPOIS
+        try {
+            pst = conexao.prepareStatement(sql);
+            pst.setInt(1, cdPonto);
+            rs = pst.executeQuery();
+            if (rs.next()) {
+                    //coloca o nome
+                    lblThumbPonto.setText(rs.getString("dsNome"));
+                    //define se pode agendar
+                    boolean boolAgendamento = rs.getBoolean("bnAgendamento");
+                    btnAgendar.setEnabled(boolAgendamento);
+                    //define as fotos
+                    if (!fotos.isEmpty()) lblImg.setIcon(bytesParaIcone(fotos.get(0), 586, 356));
+                    lblImg.setIcon(bytesParaIcone(fotos.get(0), 156, 126));
+                    //define as caracteristicas
+                    String[] itens = rs.getString("dsCaracteristicas").split(";");
+                    StringBuilder sb = new StringBuilder();
+                    for (String item : itens) {
+                        sb.append("• ").append(item).append("\n");
+                    }
+                    txaCaracteristicas.setText(sb.toString());
+                }else {
+                JOptionPane.showMessageDialog(this, "Ponto não existe!");
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao carregar o ponto: " + e);
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -48,10 +122,10 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         lblNota = new javax.swing.JLabel();
         btnAgendar = new javax.swing.JButton();
         lblCaracteristicas = new javax.swing.JLabel();
-        spCaracteristicas = new javax.swing.JScrollPane();
+        scpCaracteristicas = new javax.swing.JScrollPane();
         txaCaracteristicas = new javax.swing.JTextArea();
         lblDescricao = new javax.swing.JLabel();
-        spDescricao = new javax.swing.JScrollPane();
+        scpDescricao = new javax.swing.JScrollPane();
         txaDescricao = new javax.swing.JTextArea();
         lblLocalizacao = new javax.swing.JLabel();
         lblMapa = new javax.swing.JLabel();
@@ -69,6 +143,8 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Consulta do ponto");
+        setMinimumSize(new java.awt.Dimension(1020, 900));
+        setPreferredSize(new java.awt.Dimension(1020, 900));
         setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -91,6 +167,7 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         btnImgProximo.setText(">");
         btnImgProximo.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         btnImgProximo.setContentAreaFilled(false);
+        btnImgProximo.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnImgProximo.setMargin(null);
         btnImgProximo.setOpaque(true);
         btnImgProximo.addActionListener(this::btnImgProximoActionPerformed);
@@ -100,6 +177,7 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         btnImgAnterior.setText("<");
         btnImgAnterior.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         btnImgAnterior.setContentAreaFilled(false);
+        btnImgAnterior.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnImgAnterior.setMargin(null);
         btnImgAnterior.setOpaque(true);
         btnImgAnterior.addActionListener(this::btnImgAnteriorActionPerformed);
@@ -159,9 +237,9 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         txaCaracteristicas.setBorder(null);
         txaCaracteristicas.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
         txaCaracteristicas.setFocusable(false);
-        spCaracteristicas.setViewportView(txaCaracteristicas);
+        scpCaracteristicas.setViewportView(txaCaracteristicas);
 
-        pnVisaoPonto.add(spCaracteristicas, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 950, 460, 450));
+        pnVisaoPonto.add(scpCaracteristicas, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 950, 460, 450));
 
         lblDescricao.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblDescricao.setText("Descrição:");
@@ -172,9 +250,9 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         txaDescricao.setColumns(20);
         txaDescricao.setRows(5);
         txaDescricao.setBorder(null);
-        spDescricao.setViewportView(txaDescricao);
+        scpDescricao.setViewportView(txaDescricao);
 
-        pnVisaoPonto.add(spDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 950, 460, 450));
+        pnVisaoPonto.add(scpDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 950, 460, 450));
 
         lblLocalizacao.setFont(new java.awt.Font("Segoe UI", 1, 32)); // NOI18N
         lblLocalizacao.setText("Localização:");
@@ -193,7 +271,7 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
 
         spVisaoPonto.setViewportView(pnVisaoPonto);
 
-        getContentPane().add(spVisaoPonto, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1020, 810));
+        getContentPane().add(spVisaoPonto, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, 1020, 900));
 
         barraMenu.setBackground(new java.awt.Color(46, 108, 57));
         barraMenu.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
@@ -296,10 +374,16 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
 
     private void btnImgAnteriorActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnImgAnteriorActionPerformed
         // TODO add your handling code here:
+        if (fotos.isEmpty()) return;
+        fotoAtual = (fotoAtual - 1 + fotos.size()) % fotos.size();
+        mostraFoto();
     }//GEN-LAST:event_btnImgAnteriorActionPerformed
 
     private void btnImgProximoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnImgProximoActionPerformed
         // TODO add your handling code here:
+        if (fotos.isEmpty()) return;
+        fotoAtual = (fotoAtual + 1) % fotos.size();
+        mostraFoto();
     }//GEN-LAST:event_btnImgProximoActionPerformed
 
     private void btnAgendarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgendarActionPerformed
@@ -363,8 +447,8 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
     private javax.swing.JMenu mnPontos;
     private javax.swing.JMenu mnSobre;
     private javax.swing.JPanel pnVisaoPonto;
-    private javax.swing.JScrollPane spCaracteristicas;
-    private javax.swing.JScrollPane spDescricao;
+    private javax.swing.JScrollPane scpCaracteristicas;
+    private javax.swing.JScrollPane scpDescricao;
     private javax.swing.JScrollPane spVisaoPonto;
     private javax.swing.JTextArea txaCaracteristicas;
     private javax.swing.JTextArea txaDescricao;

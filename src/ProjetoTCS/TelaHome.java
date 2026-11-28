@@ -7,15 +7,9 @@ package ProjetoTCS;
 
 import java.awt.Color;
 
-/**
- *
- * @author ALUNO
- */
+
 public class TelaHome extends javax.swing.JFrame {
 
-    /**
-     * Creates new form TelaHome
-     */
     public TelaHome() {
         initComponents();
         btnHomeCadastro.setEnabled(false);
@@ -237,6 +231,8 @@ public class TelaHome extends javax.swing.JFrame {
 
     private void btnHomeCadastroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHomeCadastroActionPerformed
         // TODO add your handling code here:
+        TelaPontos tlpontos = new TelaPontos();
+        tlpontos.setVisible(true);
     }//GEN-LAST:event_btnHomeCadastroActionPerformed
 
     private void mnBreveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnBreveActionPerformed

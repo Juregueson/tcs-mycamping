@@ -4,10 +4,9 @@
  */
 package ProjetoTCS;
 
-/**
- *
- * @author Pedro
- */
+import AcessoDados.AcessoDados;
+import AcessoDados.SessaoUsuario;
+
 public class TelaPontos extends javax.swing.JFrame {
     
     public void fazAbrirPonto(){
@@ -23,6 +22,8 @@ public class TelaPontos extends javax.swing.JFrame {
     public TelaPontos() {
         initComponents();
         spPontos.getVerticalScrollBar().setUnitIncrement(16);
+        mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
+        //LEMBRE SE SETAR UM cdPonto PARA SER O PONTO QUE FOI SELECIONADO PARA ABRIR O TelaVisaoPonto ADEQUADAMENTE
     }
 
     /**
