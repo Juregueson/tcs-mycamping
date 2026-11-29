@@ -110,7 +110,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         return (resto < 2) ? 0 : 11 - resto;
     }
     
-    public void fazCadastro() {
+    public void fazAlteracao() {
         String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`, 'dbLatidude', 'dbLongitude') "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String strCNPJ = txtCNPJ.getText();
@@ -229,14 +229,16 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         txtLatidude = new javax.swing.JTextField();
         txtLongitude = new javax.swing.JTextField();
         btnRetornar = new javax.swing.JButton();
-        btnCadastrar = new javax.swing.JButton();
+        btnConfirmar = new javax.swing.JButton();
+        btnExcluir = new javax.swing.JButton();
         scpDescricao = new javax.swing.JScrollPane();
         txaDescricao = new javax.swing.JTextArea();
-        lblDicaCarac = new javax.swing.JLabel();
+        lblExclusao = new javax.swing.JLabel();
         scpCaracteristicas = new javax.swing.JScrollPane();
         lstCaracteristicas = new javax.swing.JList<>();
         ckbAgendamento = new javax.swing.JCheckBox();
         lblCoordenadas = new javax.swing.JLabel();
+        lblDicaCarac = new javax.swing.JLabel();
         lblCaracteristicas = new javax.swing.JLabel();
         lblContato = new javax.swing.JLabel();
         lblLongitude = new javax.swing.JLabel();
@@ -305,11 +307,17 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         btnRetornar.addActionListener(this::btnRetornarActionPerformed);
         pnCadastroPonto.add(btnRetornar, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 18, 90, 30));
 
-        btnCadastrar.setBackground(new java.awt.Color(245, 122, 0));
-        btnCadastrar.setText("Cadastrar");
-        btnCadastrar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
-        btnCadastrar.addActionListener(this::btnCadastrarActionPerformed);
-        pnCadastroPonto.add(btnCadastrar, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 1010, 260, 60));
+        btnConfirmar.setBackground(new java.awt.Color(245, 122, 0));
+        btnConfirmar.setText("Confirmar");
+        btnConfirmar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
+        btnConfirmar.addActionListener(this::btnConfirmarActionPerformed);
+        pnCadastroPonto.add(btnConfirmar, new org.netbeans.lib.awtextra.AbsoluteConstraints(500, 1010, 260, 60));
+
+        btnExcluir.setBackground(new java.awt.Color(255, 51, 51));
+        btnExcluir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagens/lixeira.png"))); // NOI18N
+        btnExcluir.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
+        btnExcluir.setOpaque(true);
+        pnCadastroPonto.add(btnExcluir, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 1070, 70, 70));
 
         scpDescricao.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
 
@@ -323,10 +331,10 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
 
         pnCadastroPonto.add(scpDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 370, 380, 330));
 
-        lblDicaCarac.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblDicaCarac.setForeground(new java.awt.Color(255, 255, 255));
-        lblDicaCarac.setText("Dica: Segure Ctrl e aperte nas características para selecionar várias!");
-        pnCadastroPonto.add(lblDicaCarac, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 710, 460, -1));
+        lblExclusao.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblExclusao.setForeground(new java.awt.Color(255, 255, 255));
+        lblExclusao.setText("Aperte neste botão para excluir seu ponto");
+        pnCadastroPonto.add(lblExclusao, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 1090, 290, -1));
 
         scpCaracteristicas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
 
@@ -351,6 +359,11 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         lblCoordenadas.setForeground(new java.awt.Color(255, 255, 255));
         lblCoordenadas.setText("Latitude:");
         pnCadastroPonto.add(lblCoordenadas, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 170, -1, -1));
+
+        lblDicaCarac.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblDicaCarac.setForeground(new java.awt.Color(255, 255, 255));
+        lblDicaCarac.setText("Dica: Segure Ctrl e aperte nas características para selecionar várias!");
+        pnCadastroPonto.add(lblDicaCarac, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 710, 460, -1));
 
         lblCaracteristicas.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblCaracteristicas.setForeground(new java.awt.Color(255, 255, 255));
@@ -408,7 +421,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         lblFundo.setBackground(new java.awt.Color(46, 108, 57));
         lblFundo.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         lblFundo.setOpaque(true);
-        pnCadastroPonto.add(lblFundo, new org.netbeans.lib.awtextra.AbsoluteConstraints(45, 12, 810, 1090));
+        pnCadastroPonto.add(lblFundo, new org.netbeans.lib.awtextra.AbsoluteConstraints(45, 12, 810, 1150));
 
         scpCadastroPonto.setViewportView(pnCadastroPonto);
 
@@ -464,10 +477,10 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_ckbAgendamentoActionPerformed
 
-    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+    private void btnConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmarActionPerformed
         // TODO add your handling code here:
-        fazCadastro();
-    }//GEN-LAST:event_btnCadastrarActionPerformed
+        fazAlteracao();
+    }//GEN-LAST:event_btnConfirmarActionPerformed
 
     private void txtLatidudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLatidudeActionPerformed
         // TODO add your handling code here:
@@ -504,7 +517,8 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JMenuBar barraMenu;
-    private javax.swing.JButton btnCadastrar;
+    private javax.swing.JButton btnConfirmar;
+    private javax.swing.JButton btnExcluir;
     private javax.swing.JButton btnRetornar;
     private javax.swing.JCheckBox ckbAgendamento;
     private javax.swing.JLabel lblCNPJ;
@@ -513,6 +527,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     private javax.swing.JLabel lblCoordenadas;
     private javax.swing.JLabel lblDescricao;
     private javax.swing.JLabel lblDicaCarac;
+    private javax.swing.JLabel lblExclusao;
     private javax.swing.JLabel lblFotos;
     private javax.swing.JLabel lblFundo;
     private javax.swing.JLabel lblLocalizacao;
