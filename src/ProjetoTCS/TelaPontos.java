@@ -11,32 +11,39 @@ import javax.swing.JLabel;
         
 public class TelaPontos extends javax.swing.JFrame {
     
+    private final int[] cdPontos = new int[9];
     
-    public void fazAbrirPonto(){
+    public void fazAbrirPonto(int numeroPonto){
+        int cdPonto = cdPontos[numeroPonto - 1];
+        if (cdPonto == 0) return;   // não tem ponto nessa posição
+
         TelaVisaoPonto tlVisaoPonto = new TelaVisaoPonto();
+        tlVisaoPonto.carregaFotos(cdPonto); 
+        tlVisaoPonto.carregaPonto(cdPonto);
         tlVisaoPonto.setVisible(true);
     }
     
     private void carregarPontos() {
-        // Agrupa as labels de cada ponto (índice 0 = ponto 1 ... índice 8 = ponto 9)
         JLabel[] imgs   = {lblImgPonto1, lblImgPonto2, lblImgPonto3, lblImgPonto4, lblImgPonto5,
                            lblImgPonto6, lblImgPonto7, lblImgPonto8, lblImgPonto9};
         JLabel[] nomes  = {lblNomePonto1, lblNomePonto2, lblNomePonto3, lblNomePonto4, lblNomePonto5,
                            lblNomePonto6, lblNomePonto7, lblNomePonto8, lblNomePonto9};
-        JLabel[] caracs  = {lblDescPonto1, lblDescPonto2, lblDescPonto3, lblDescPonto4, lblDescPonto5,
+        JLabel[] caracs = {lblDescPonto1, lblDescPonto2, lblDescPonto3, lblDescPonto4, lblDescPonto5,
                            lblDescPonto6, lblDescPonto7, lblDescPonto8, lblDescPonto9};
         JLabel[] locais = {lblLocalPonto1, lblLocalPonto2, lblLocalPonto3, lblLocalPonto4, lblLocalPonto5,
                            lblLocalPonto6, lblLocalPonto7, lblLocalPonto8, lblLocalPonto9};
 
-        // Começa com tudo escondido
+        // começa com tudo escondido e sem código
         for (int i = 0; i < 9; i++) {
+            cdPontos[i] = 0;
             imgs[i].setVisible(false);
             nomes[i].setVisible(false);
             caracs[i].setVisible(false);
             locais[i].setVisible(false);
         }
 
-        String sql = "SELECT dsNome, dsCaracteristicas, dsLocalizacao FROM t_pontos ORDER BY cdPontosPK LIMIT 9";
+        String sql = "SELECT cdPontoPK, dsNome, dsCaracteristicas, dsEndereco "
+                   + "FROM dbaustra.t_pontos ORDER BY cdPontoPK LIMIT 9";
 
         try (Connection con = AcessoDados.conector();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -44,16 +51,16 @@ public class TelaPontos extends javax.swing.JFrame {
 
             int i = 0;
             while (rs.next() && i < 9) {
+                cdPontos[i] = rs.getInt("cdPontoPK");   // <- guarda o código do ponto i+1
+
                 nomes[i].setText(rs.getString("dsNome"));
                 caracs[i].setText(rs.getString("dsCaracteristicas"));
-                locais[i].setText(rs.getString("dsLocalizacao"));
+                locais[i].setText(rs.getString("dsEndereco"));
 
-                // tooltip para textos que não cabem nos 240px
                 nomes[i].setToolTipText(rs.getString("dsNome"));
-                caracs[i].setToolTipText(rs.getString("dsCaractersticas"));
-                locais[i].setToolTipText(rs.getString("dsLocalizacao"));
+                caracs[i].setToolTipText(rs.getString("dsCaracteristicas"));
+                locais[i].setToolTipText(rs.getString("dsEndereco"));
 
-                // Só mostra se houve registro
                 imgs[i].setVisible(true);
                 nomes[i].setVisible(true);
                 caracs[i].setVisible(true);
@@ -73,6 +80,7 @@ public class TelaPontos extends javax.swing.JFrame {
     public TelaPontos() {
         initComponents();
         Connection conexao = AcessoDados.conector();
+        //carregarPontos();
         spPontos.getVerticalScrollBar().setUnitIncrement(16);
         mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
         //LEMBRE SE SETAR UM cdPonto PARA SER O PONTO QUE FOI SELECIONADO PARA ABRIR O TelaVisaoPonto ADEQUADAMENTE
@@ -815,182 +823,182 @@ public class TelaPontos extends javax.swing.JFrame {
 
     private void lblImgPonto1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto1MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(1);
     }//GEN-LAST:event_lblImgPonto1MouseClicked
 
     private void lblNomePonto1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto1MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(1);
     }//GEN-LAST:event_lblNomePonto1MouseClicked
 
     private void lblDescPonto1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto1MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(1);
     }//GEN-LAST:event_lblDescPonto1MouseClicked
 
     private void lblLocalPonto1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto1MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(1);
     }//GEN-LAST:event_lblLocalPonto1MouseClicked
 
     private void lblImgPonto2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto2MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(2);
     }//GEN-LAST:event_lblImgPonto2MouseClicked
 
     private void lblNomePonto2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto2MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(2);
     }//GEN-LAST:event_lblNomePonto2MouseClicked
 
     private void lblDescPonto2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto2MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(2);
     }//GEN-LAST:event_lblDescPonto2MouseClicked
 
     private void lblLocalPonto2MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto2MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(2);
     }//GEN-LAST:event_lblLocalPonto2MouseClicked
 
     private void lblImgPonto3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto3MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(3);
     }//GEN-LAST:event_lblImgPonto3MouseClicked
 
     private void lblNomePonto3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto3MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(3);
     }//GEN-LAST:event_lblNomePonto3MouseClicked
 
     private void lblDescPonto3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto3MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(3);
     }//GEN-LAST:event_lblDescPonto3MouseClicked
 
     private void lblLocalPonto3MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto3MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(3);
     }//GEN-LAST:event_lblLocalPonto3MouseClicked
 
     private void lblImgPonto4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto4MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(4);
     }//GEN-LAST:event_lblImgPonto4MouseClicked
 
     private void lblNomePonto4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto4MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(4);
     }//GEN-LAST:event_lblNomePonto4MouseClicked
 
     private void lblDescPonto4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto4MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(4);
     }//GEN-LAST:event_lblDescPonto4MouseClicked
 
     private void lblLocalPonto4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto4MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(4);
     }//GEN-LAST:event_lblLocalPonto4MouseClicked
 
     private void lblImgPonto5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto5MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(5);
     }//GEN-LAST:event_lblImgPonto5MouseClicked
 
     private void lblNomePonto5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto5MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(5);
     }//GEN-LAST:event_lblNomePonto5MouseClicked
 
     private void lblDescPonto5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto5MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(5);
     }//GEN-LAST:event_lblDescPonto5MouseClicked
 
     private void lblLocalPonto5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto5MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(5);
     }//GEN-LAST:event_lblLocalPonto5MouseClicked
 
     private void lblImgPonto6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto6MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(6);
     }//GEN-LAST:event_lblImgPonto6MouseClicked
 
     private void lblNomePonto6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto6MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(6);
     }//GEN-LAST:event_lblNomePonto6MouseClicked
 
     private void lblDescPonto6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto6MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(6);
     }//GEN-LAST:event_lblDescPonto6MouseClicked
 
     private void lblLocalPonto6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto6MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(6);
     }//GEN-LAST:event_lblLocalPonto6MouseClicked
 
     private void lblImgPonto7MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto7MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(7);
     }//GEN-LAST:event_lblImgPonto7MouseClicked
 
     private void lblNomePonto7MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto7MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(7);
     }//GEN-LAST:event_lblNomePonto7MouseClicked
 
     private void lblDescPonto7MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto7MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(7);
     }//GEN-LAST:event_lblDescPonto7MouseClicked
 
     private void lblLocalPonto7MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto7MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(7);
     }//GEN-LAST:event_lblLocalPonto7MouseClicked
 
     private void lblImgPonto8MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto8MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(8);
     }//GEN-LAST:event_lblImgPonto8MouseClicked
 
     private void lblNomePonto8MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto8MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(8);
     }//GEN-LAST:event_lblNomePonto8MouseClicked
 
     private void lblDescPonto8MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto8MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(8);
     }//GEN-LAST:event_lblDescPonto8MouseClicked
 
     private void lblLocalPonto8MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto8MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(8);
     }//GEN-LAST:event_lblLocalPonto8MouseClicked
 
     private void lblImgPonto9MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblImgPonto9MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(9);
     }//GEN-LAST:event_lblImgPonto9MouseClicked
 
     private void lblNomePonto9MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblNomePonto9MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(9);
     }//GEN-LAST:event_lblNomePonto9MouseClicked
 
     private void lblDescPonto9MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblDescPonto9MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(9);
     }//GEN-LAST:event_lblDescPonto9MouseClicked
 
     private void lblLocalPonto9MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblLocalPonto9MouseClicked
         // TODO add your handling code here:
-        fazAbrirPonto();
+        fazAbrirPonto(9);
     }//GEN-LAST:event_lblLocalPonto9MouseClicked
 
     /**

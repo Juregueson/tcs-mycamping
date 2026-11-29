@@ -48,7 +48,6 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
                 txtLongitude.setText(String.valueOf(rs.getDouble("dbLongitude")));
                 ckbAgendamento.setSelected(rs.getBoolean("bnAgendamento"));
 
-                // seleciona na lista as características salvas ("A;B;C")
                 java.util.List<String> salvas = Arrays.asList(rs.getString("dsCaracteristicas").split(";"));
                 javax.swing.ListModel<String> m = lstCaracteristicas.getModel();
                 java.util.List<Integer> idx = new ArrayList<>();
@@ -62,7 +61,6 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
             return;
         }
 
-        // foto de preview + verifica se já tem fotos
         try (PreparedStatement pst = conexao.prepareStatement(
                 "SELECT imgFoto FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK LIMIT 1")) {
             pst.setInt(1, cdPonto);
@@ -257,6 +255,79 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         }
     }
     
+    // devolve a senha digitada, ou null se o usuário cancelar
+    private String pedeSenha() {
+        JPasswordField campo = new JPasswordField(20);
+        Object[] conteudo = { "Digite a sua senha para confirmar a exclusão:", campo };
+        int op = JOptionPane.showConfirmDialog(this, conteudo, "Confirmação de senha",
+                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (op != JOptionPane.OK_OPTION) return null;
+        return new String(campo.getPassword());
+    }
+    
+    private boolean senhaCorreta(String senha) throws SQLException {
+        String sql = "SELECT 1 FROM dbaustra.t_usuarios WHERE cdUsuarioPK = ? AND dsSenha = ?";
+        try (PreparedStatement pst = conexao.prepareStatement(sql)) {
+            pst.setInt(1, SessaoUsuario.cdUsuarioLogado);
+            pst.setString(2, senha);
+            try (ResultSet rs = pst.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+    
+    public void fazExcluir() {
+        // 1ª janela: confirmação
+        int resp = JOptionPane.showConfirmDialog(this,
+                "Deseja realmente apagar este ponto?\nEssa ação não pode ser desfeita.",
+                "Excluir ponto", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (resp != JOptionPane.YES_OPTION) return;
+
+        // 2ª janela: senha
+        String senha = pedeSenha();
+        if (senha == null) return;                       // cancelou
+        if (senha.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Senha não informada!");
+            return;
+        }
+
+        try {
+            if (!senhaCorreta(senha)) {
+                JOptionPane.showMessageDialog(this, "Senha incorreta! O ponto não foi excluído.");
+                return;
+            }
+
+            conexao.setAutoCommit(false);
+
+            // fotos primeiro (chave estrangeira), depois o ponto
+            try (PreparedStatement delFotos = conexao.prepareStatement(
+                    "DELETE FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ?")) {
+                delFotos.setInt(1, cdPonto);
+                delFotos.executeUpdate();
+            }
+
+            try (PreparedStatement delPonto = conexao.prepareStatement(
+                    "DELETE FROM dbaustra.t_pontos WHERE cdPontoPK = ? AND t_usuarios_cdUsuarioPK = ?")) {
+                delPonto.setInt(1, cdPonto);
+                delPonto.setInt(2, SessaoUsuario.cdUsuarioLogado);   // só o dono apaga
+                if (delPonto.executeUpdate() == 0) {
+                    throw new SQLException("Ponto não encontrado ou você não é o dono dele.");
+                }
+            }
+
+            conexao.commit();
+            JOptionPane.showMessageDialog(this, "Ponto excluído com sucesso!");
+            this.dispose();
+
+        } catch (Exception e) {
+            try { conexao.rollback(); } catch (SQLException ignorado) { }
+            JOptionPane.showMessageDialog(this, "Erro ao excluir o ponto: " + e);
+            System.out.println("Erro ao excluir o ponto: " + e);
+        } finally {
+            try { conexao.setAutoCommit(true); } catch (SQLException ignorado) { }
+        }
+    }
+    
     public TelaConfiguracaoPonto() {
         initComponents();
         conexao = AcessoDados.conector();
@@ -378,6 +449,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         btnExcluir.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagens/lixeira.png"))); // NOI18N
         btnExcluir.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
         btnExcluir.setOpaque(true);
+        btnExcluir.addActionListener(this::btnExcluirActionPerformed);
         pnCadastroPonto.add(btnExcluir, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 1070, 70, 70));
 
         scpDescricao.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
@@ -466,6 +538,8 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         lblCNPJ.setText("CNPJ:");
         pnCadastroPonto.add(lblCNPJ, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 170, -1, -1));
 
+        lblFotos.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblFotos.setForeground(new java.awt.Color(255, 255, 255));
         lblFotos.setText("INSERÇÃO DAS FOTOS");
         lblFotos.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         pnCadastroPonto.add(lblFotos, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 750, 380, 270));
@@ -550,6 +624,11 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     private void txtLongitudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLongitudeActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtLongitudeActionPerformed
+
+    private void btnExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirActionPerformed
+        // TODO add your handling code here:
+        fazExcluir();
+    }//GEN-LAST:event_btnExcluirActionPerformed
 
     /**
      * @param args the command line arguments

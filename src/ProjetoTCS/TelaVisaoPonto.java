@@ -20,7 +20,7 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
     PreparedStatement pst = null; //variável que pega os comandos e executa
     ResultSet rs = null; //variável que pega o resultado do comando
     
-    private void carregaFotos(int cdPonto) {
+    public void carregaFotos(int cdPonto) {
         fotos.clear();
         String sql = "SELECT blFotos FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK";
         try {

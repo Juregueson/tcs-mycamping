@@ -399,6 +399,8 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         lblCNPJ.setText("CNPJ:");
         pnCadastroPonto.add(lblCNPJ, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 170, -1, -1));
 
+        lblFotos.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblFotos.setForeground(new java.awt.Color(255, 255, 255));
         lblFotos.setText("INSERÇÃO DAS FOTOS");
         lblFotos.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         pnCadastroPonto.add(lblFotos, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 750, 380, 270));

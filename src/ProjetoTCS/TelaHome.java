@@ -57,9 +57,9 @@ public class TelaHome extends javax.swing.JFrame {
         lblPainelHome.setOpaque(true);
         pnPainelHome.add(lblPainelHome, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 50, 300, 260));
 
-        lblThumbHome.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagens/florestamaior.png"))); // NOI18N
+        lblThumbHome.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagens/floresta.jpg"))); // NOI18N
         lblThumbHome.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
-        pnPainelHome.add(lblThumbHome, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 50, 930, 260));
+        pnPainelHome.add(lblThumbHome, new org.netbeans.lib.awtextra.AbsoluteConstraints(340, 50, 640, 260));
 
         lblBemVindo.setFont(new java.awt.Font("Tahoma", 0, 48)); // NOI18N
         lblBemVindo.setText("Bem vindo ao");
