@@ -6,7 +6,8 @@ package ProjetoTCS;
 
 import AcessoDados.AcessoDados;
 import AcessoDados.SessaoUsuario;
-
+import java.sql.*;
+        
 public class TelaPontos extends javax.swing.JFrame {
     
     public void fazAbrirPonto(){
@@ -16,11 +17,13 @@ public class TelaPontos extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaPontos.class.getName());
 
-    /**
-     * Creates new form TelaPontos
-     */
+    Connection conexao = null; //variável da conexão
+    PreparedStatement pst = null; //variável que pega os comandos e executa
+    ResultSet rs = null; //variável que pega o resultado do comando
+
     public TelaPontos() {
         initComponents();
+        conexao = AcessoDados.conector();
         spPontos.getVerticalScrollBar().setUnitIncrement(16);
         mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
         //LEMBRE SE SETAR UM cdPonto PARA SER O PONTO QUE FOI SELECIONADO PARA ABRIR O TelaVisaoPonto ADEQUADAMENTE

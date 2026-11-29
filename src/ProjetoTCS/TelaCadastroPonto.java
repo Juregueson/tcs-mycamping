@@ -78,9 +78,41 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         return baos.toByteArray();
     }
 
+    public boolean validaCNPJ(String strCNPJ) {
+        // mantém só letras e números e deixa em maiúsculo
+        strCNPJ = strCNPJ.replaceAll("[^0-9A-Za-z]", "").toUpperCase();
+
+        // 12 primeiros caracteres (números ou letras) + 2 dígitos verificadores numéricos
+        if (!strCNPJ.matches("[0-9A-Z]{12}[0-9]{2}")) {
+            return false;
+        }
+        // rejeita sequências repetidas, como 00000000000000
+        if (strCNPJ.matches("(.)\\1{13}")) {
+            return false;
+        }
+
+        int[] peso1 = {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
+        int[] peso2 = {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
+
+        int dig1 = calculaDigitoCNPJ(strCNPJ.substring(0, 12), peso1);
+        int dig2 = calculaDigitoCNPJ(strCNPJ.substring(0, 12) + dig1, peso2);
+
+        return dig1 == (strCNPJ.charAt(12) - '0') && dig2 == (strCNPJ.charAt(13) - '0');
+    }
+
+    private int calculaDigitoCNPJ(String base, int[] pesos) {
+        int soma = 0;
+        for (int i = 0; i < base.length(); i++) {
+            // valor do caractere = código ASCII - 48 (para números dá 0 a 9, para letras A=17, B=18...)
+            soma += (base.charAt(i) - '0') * pesos[i];
+        }
+        int resto = soma % 11;
+        return (resto < 2) ? 0 : 11 - resto;
+    }
+    
     public void fazCadastro() {
-        String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`, 'dbLatidude', 'dbLongitude') "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String strCNPJ = txtCNPJ.getText();
         String strNome = txtNome.getText();
         String strLocalizacao = txtLocalizacao.getText();
@@ -88,10 +120,12 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         String strCaracteristicas = String.join(";", strCaracSelecionadas);
         String strDescricao = txaDescricao.getText();
         String strContato = txtContato.getText();
+        String strLatitude = txtLatidude.getText();
+        String strLongitude = txtLongitude.getText();
         boolean boolAgendamento = ckbAgendamento.isSelected();
         
-        if (strCNPJ.isEmpty() || strNome.isEmpty() || strLocalizacao.isEmpty() || //strCaracteristicas.isEmpty() ||
-            strDescricao.isEmpty() || strContato.isEmpty() || strCaracSelecionadas.isEmpty()){
+        if (strCNPJ.isEmpty() || strNome.isEmpty() || strLocalizacao.isEmpty() || strDescricao.isEmpty() || 
+            strContato.isEmpty() || strCaracSelecionadas.isEmpty() || strLatitude.isEmpty() || strLongitude.isEmpty()){
             //Validação
             JOptionPane.showMessageDialog(null, "Campos OBRIGATÓRIOS NÃO informados!");   
         }
@@ -100,10 +134,11 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Insira ao menos uma foto!");
         }
         
-        //if (!validaCNPJ(strCNPJ)) {
-        //JOptionPane.showMessageDialog(this, "CPF inválido!");
-        //txtCNPJ.setText("");
-        //}
+        if (!validaCNPJ(strCNPJ)) {
+            JOptionPane.showMessageDialog(this, "CNPJ inválido!");
+            txtCNPJ.setText("");
+            txtCNPJ.requestFocus();
+        }
     
         else {
             try {
@@ -120,9 +155,27 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
                 pst.setDouble(7, 5.0); //7 = dbNota
                 pst.setString(8, strContato); //8 = nmContato
                 pst.setBoolean(9, boolAgendamento); //9 = bnAgendamento
+                double dbLatitude = Double.parseDouble(strLatitude);
+                pst.setDouble(10, dbLatitude);
+                double dbLongitude = Double.parseDouble(strLongitude);
+                pst.setDouble(11, dbLongitude);
                 //Determinação se a inclusão funcionou
-                //pst. CONSEGUIR INSERIR IMAGEM NO BANCO
                 int flagCadastro = pst.executeUpdate();
+                int cdPonto;
+                
+                try (ResultSet chaves = pst.getGeneratedKeys()) {
+                    if (!chaves.next()) throw new SQLException("Não foi possível obter o id do ponto.");
+                    cdPonto = chaves.getInt(1);
+                }
+                
+                String sqlFoto = "INSERT INTO dbaustra.t_fotos (t_pontos_cdPontoPK, imgFoto) VALUES (?, ?)";
+                try (PreparedStatement pstFoto = conexao.prepareStatement(sqlFoto)) {
+                    for (File f : fotosSelecionadas) {
+                        pstFoto.setInt(1, cdPonto);
+                        pstFoto.setBytes(2, arquivoParaBytes(f));
+                        pstFoto.executeUpdate();
+                    }
+                }
                 
                 if (flagCadastro > 0){
                     JOptionPane.showMessageDialog(this, "Seu cadastro foi realizado com sucesso! Seu ponto está disponível para consulta");
@@ -145,6 +198,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
     
     public TelaCadastroPonto() {
         initComponents();
+        conexao = AcessoDados.conector();
         scpCadastroPonto.getVerticalScrollBar().setUnitIncrement(16);
         lblFotos.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         lblFotos.setHorizontalAlignment(SwingConstants.CENTER);
@@ -172,6 +226,8 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         txtNome = new javax.swing.JTextField();
         txtCNPJ = new javax.swing.JTextField();
         txtContato = new javax.swing.JTextField();
+        txtLatidude = new javax.swing.JTextField();
+        txtLongitude = new javax.swing.JTextField();
         btnRetornar = new javax.swing.JButton();
         btnCadastrar = new javax.swing.JButton();
         scpDescricao = new javax.swing.JScrollPane();
@@ -180,11 +236,12 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         scpCaracteristicas = new javax.swing.JScrollPane();
         lstCaracteristicas = new javax.swing.JList<>();
         ckbAgendamento = new javax.swing.JCheckBox();
-        lblDescricao = new javax.swing.JLabel();
+        lblCoordenadas = new javax.swing.JLabel();
+        lblCaracteristicas = new javax.swing.JLabel();
         lblContato = new javax.swing.JLabel();
+        lblLongitude = new javax.swing.JLabel();
         lblTFotos = new javax.swing.JLabel();
-        lblDescricao1 = new javax.swing.JLabel();
-        lblMapa = new javax.swing.JLabel();
+        lblDescricao = new javax.swing.JLabel();
         lblNome = new javax.swing.JLabel();
         lblLocalizacao = new javax.swing.JLabel();
         lblCNPJ = new javax.swing.JLabel();
@@ -208,7 +265,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
 
         txtLocalizacao.setBackground(new java.awt.Color(252, 247, 232));
         txtLocalizacao.setHorizontalAlignment(javax.swing.JTextField.CENTER);
-        txtLocalizacao.setText("A localização, com rua, cidade, número, bairro, ou coordenadas");
+        txtLocalizacao.setText("A localização, cidade, bairro, estado, e uma dica");
         txtLocalizacao.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
         txtLocalizacao.addActionListener(this::txtLocalizacaoActionPerformed);
         pnCadastroPonto.add(txtLocalizacao, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 90, 380, 50));
@@ -233,6 +290,20 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         txtContato.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
         txtContato.addActionListener(this::txtContatoActionPerformed);
         pnCadastroPonto.add(txtContato, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 280, 380, 50));
+
+        txtLatidude.setBackground(new java.awt.Color(252, 247, 232));
+        txtLatidude.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtLatidude.setText("Insira a latitude do seu local");
+        txtLatidude.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
+        txtLatidude.addActionListener(this::txtLatidudeActionPerformed);
+        pnCadastroPonto.add(txtLatidude, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 190, 380, 50));
+
+        txtLongitude.setBackground(new java.awt.Color(252, 247, 232));
+        txtLongitude.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtLongitude.setText("Insira a longitude do seu local");
+        txtLongitude.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
+        txtLongitude.addActionListener(this::txtLongitudeActionPerformed);
+        pnCadastroPonto.add(txtLongitude, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 280, 380, 50));
 
         btnRetornar.setBackground(new java.awt.Color(252, 247, 232));
         btnRetornar.setText("Retornar");
@@ -283,29 +354,35 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         ckbAgendamento.addActionListener(this::ckbAgendamentoActionPerformed);
         pnCadastroPonto.add(ckbAgendamento, new org.netbeans.lib.awtextra.AbsoluteConstraints(470, 810, 320, 40));
 
-        lblDescricao.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        lblDescricao.setForeground(new java.awt.Color(255, 255, 255));
-        lblDescricao.setText("Características do seu ponto:");
-        pnCadastroPonto.add(lblDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 350, -1, -1));
+        lblCoordenadas.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblCoordenadas.setForeground(new java.awt.Color(255, 255, 255));
+        lblCoordenadas.setText("Latitude:");
+        pnCadastroPonto.add(lblCoordenadas, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 170, -1, -1));
+
+        lblCaracteristicas.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblCaracteristicas.setForeground(new java.awt.Color(255, 255, 255));
+        lblCaracteristicas.setText("Características do seu ponto:");
+        pnCadastroPonto.add(lblCaracteristicas, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 350, -1, -1));
 
         lblContato.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblContato.setForeground(new java.awt.Color(255, 255, 255));
         lblContato.setText("Contato:");
         pnCadastroPonto.add(lblContato, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 260, -1, -1));
 
+        lblLongitude.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblLongitude.setForeground(new java.awt.Color(255, 255, 255));
+        lblLongitude.setText("Longitude:");
+        pnCadastroPonto.add(lblLongitude, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 260, -1, -1));
+
         lblTFotos.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblTFotos.setForeground(new java.awt.Color(255, 255, 255));
         lblTFotos.setText("Fotos:");
         pnCadastroPonto.add(lblTFotos, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 720, -1, -1));
 
-        lblDescricao1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        lblDescricao1.setForeground(new java.awt.Color(255, 255, 255));
-        lblDescricao1.setText("Descrição do seu ponto:");
-        pnCadastroPonto.add(lblDescricao1, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 350, -1, -1));
-
-        lblMapa.setText("MAPA");
-        lblMapa.setOpaque(true);
-        pnCadastroPonto.add(lblMapa, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 150, 380, 180));
+        lblDescricao.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblDescricao.setForeground(new java.awt.Color(255, 255, 255));
+        lblDescricao.setText("Descrição do seu ponto:");
+        pnCadastroPonto.add(lblDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 350, -1, -1));
 
         lblNome.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblNome.setForeground(new java.awt.Color(255, 255, 255));
@@ -314,7 +391,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
 
         lblLocalizacao.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         lblLocalizacao.setForeground(new java.awt.Color(255, 255, 255));
-        lblLocalizacao.setText("Localização");
+        lblLocalizacao.setText("Localização:");
         pnCadastroPonto.add(lblLocalizacao, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 70, -1, -1));
 
         lblCNPJ.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -338,7 +415,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         lblFundo.setBackground(new java.awt.Color(46, 108, 57));
         lblFundo.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         lblFundo.setOpaque(true);
-        pnCadastroPonto.add(lblFundo, new org.netbeans.lib.awtextra.AbsoluteConstraints(45, 12, 810, 1210));
+        pnCadastroPonto.add(lblFundo, new org.netbeans.lib.awtextra.AbsoluteConstraints(45, 12, 810, 1090));
 
         scpCadastroPonto.setViewportView(pnCadastroPonto);
 
@@ -379,6 +456,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
 
     private void btnRetornarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRetornarActionPerformed
         // TODO add your handling code here:
+        this.dispose();
     }//GEN-LAST:event_btnRetornarActionPerformed
 
     private void txtCNPJActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCNPJActionPerformed
@@ -397,6 +475,14 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         // TODO add your handling code here:
         fazCadastro();
     }//GEN-LAST:event_btnCadastrarActionPerformed
+
+    private void txtLatidudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLatidudeActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtLatidudeActionPerformed
+
+    private void txtLongitudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLongitudeActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtLongitudeActionPerformed
 
     /**
      * @param args the command line arguments
@@ -429,14 +515,15 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
     private javax.swing.JButton btnRetornar;
     private javax.swing.JCheckBox ckbAgendamento;
     private javax.swing.JLabel lblCNPJ;
+    private javax.swing.JLabel lblCaracteristicas;
     private javax.swing.JLabel lblContato;
+    private javax.swing.JLabel lblCoordenadas;
     private javax.swing.JLabel lblDescricao;
-    private javax.swing.JLabel lblDescricao1;
     private javax.swing.JLabel lblDicaCarac;
     private javax.swing.JLabel lblFotos;
     private javax.swing.JLabel lblFundo;
     private javax.swing.JLabel lblLocalizacao;
-    private javax.swing.JLabel lblMapa;
+    private javax.swing.JLabel lblLongitude;
     private javax.swing.JLabel lblNome;
     private javax.swing.JLabel lblTFotos;
     private javax.swing.JLabel lblTitulo;
@@ -449,7 +536,9 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
     private javax.swing.JTextArea txaDescricao;
     private javax.swing.JTextField txtCNPJ;
     private javax.swing.JTextField txtContato;
+    private javax.swing.JTextField txtLatidude;
     private javax.swing.JTextField txtLocalizacao;
+    private javax.swing.JTextField txtLongitude;
     private javax.swing.JTextField txtNome;
     // End of variables declaration//GEN-END:variables
 }
