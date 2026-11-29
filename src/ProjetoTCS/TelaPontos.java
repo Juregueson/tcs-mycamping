@@ -45,9 +45,9 @@ public class TelaPontos extends javax.swing.JFrame {
         String sql = "SELECT cdPontoPK, dsNome, dsCaracteristicas, dsEndereco "
                    + "FROM dbaustra.t_pontos ORDER BY cdPontoPK LIMIT 9";
 
-        try (Connection con = AcessoDados.conector();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection conexao = AcessoDados.conector();
+             PreparedStatement pst = conexao.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
 
             int i = 0;
             while (rs.next() && i < 9) {
@@ -80,10 +80,9 @@ public class TelaPontos extends javax.swing.JFrame {
     public TelaPontos() {
         initComponents();
         Connection conexao = AcessoDados.conector();
-        //carregarPontos();
+        carregarPontos();
         spPontos.getVerticalScrollBar().setUnitIncrement(16);
         mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
-        //LEMBRE SE SETAR UM cdPonto PARA SER O PONTO QUE FOI SELECIONADO PARA ABRIR O TelaVisaoPonto ADEQUADAMENTE
     }
 
     /**

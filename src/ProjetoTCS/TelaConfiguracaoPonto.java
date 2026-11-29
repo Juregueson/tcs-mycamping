@@ -277,13 +277,13 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     }
     
     public void fazExcluir() {
-        // 1ª janela: confirmação
+        // 1ª janela
         int resp = JOptionPane.showConfirmDialog(this,
                 "Deseja realmente apagar este ponto?\nEssa ação não pode ser desfeita.",
                 "Excluir ponto", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         if (resp != JOptionPane.YES_OPTION) return;
 
-        // 2ª janela: senha
+        // 2ª janela
         String senha = pedeSenha();
         if (senha == null) return;                       // cancelou
         if (senha.isEmpty()) {
@@ -296,10 +296,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this, "Senha incorreta! O ponto não foi excluído.");
                 return;
             }
-
             conexao.setAutoCommit(false);
-
-            // fotos primeiro (chave estrangeira), depois o ponto
             try (PreparedStatement delFotos = conexao.prepareStatement(
                     "DELETE FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ?")) {
                 delFotos.setInt(1, cdPonto);
