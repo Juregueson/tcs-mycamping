@@ -20,10 +20,65 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaConfiguracaoPonto.class.getName());
     private final java.util.List<File> fotosSelecionadas = new ArrayList<>();
     private static final int MAX_FOTOS = 5;
-    
+    private int cdPonto;                    
+    private boolean temFotosNoBanco = false;
+
     Connection conexao = null; //variável da conexão
-    PreparedStatement pst = null; //variável que pega os comandos e executa
-    ResultSet rs = null; //variável que pega o resultado do comando
+    //PreparedStatement pst = null; //variável que pega os comandos e executa
+    //ResultSet rs = null; //variável que pega o resultado do comando
+    
+    public void carregaPonto(int cdPonto) {
+        this.cdPonto = cdPonto;
+        String sql = "SELECT cdCNPJ, dsNome, dsEndereco, dsCaracteristicas, dsDescricao, "
+                   + "nmContato, bnAgendamento, dbLatidude, dbLongitude "
+                   + "FROM dbaustra.t_pontos WHERE cdPontoPK = ?";
+        try (PreparedStatement pst = conexao.prepareStatement(sql)) {
+            pst.setInt(1, cdPonto);
+            try (ResultSet rs = pst.executeQuery()) {
+                if (!rs.next()) {
+                    JOptionPane.showMessageDialog(this, "Ponto não existe!");
+                    return;
+                }
+                txtCNPJ.setText(rs.getString("cdCNPJ"));
+                txtNome.setText(rs.getString("dsNome"));
+                txtLocalizacao.setText(rs.getString("dsEndereco"));
+                txaDescricao.setText(rs.getString("dsDescricao"));
+                txtContato.setText(rs.getString("nmContato"));
+                txtLatidude.setText(String.valueOf(rs.getDouble("dbLatidude")));
+                txtLongitude.setText(String.valueOf(rs.getDouble("dbLongitude")));
+                ckbAgendamento.setSelected(rs.getBoolean("bnAgendamento"));
+
+                // seleciona na lista as características salvas ("A;B;C")
+                java.util.List<String> salvas = Arrays.asList(rs.getString("dsCaracteristicas").split(";"));
+                javax.swing.ListModel<String> m = lstCaracteristicas.getModel();
+                java.util.List<Integer> idx = new ArrayList<>();
+                for (int i = 0; i < m.getSize(); i++) {
+                    if (salvas.contains(m.getElementAt(i))) idx.add(i);
+                }
+                lstCaracteristicas.setSelectedIndices(idx.stream().mapToInt(Integer::intValue).toArray());
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao carregar o ponto: " + e);
+            return;
+        }
+
+        // foto de preview + verifica se já tem fotos
+        try (PreparedStatement pst = conexao.prepareStatement(
+                "SELECT imgFoto FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK LIMIT 1")) {
+            pst.setInt(1, cdPonto);
+            try (ResultSet rs = pst.executeQuery()) {
+                if (rs.next()) {
+                    temFotosNoBanco = true;
+                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(rs.getBytes("imgFoto")));
+                    lblFotos.setIcon(new ImageIcon(escala(img, 376, 266)));
+                    lblFotos.setText("");
+                    lblFotos.setToolTipText("Clique para substituir as fotos");
+                }
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao carregar fotos: " + e);
+        }
+    }
     
     private void escolherFotos() {
         JFileChooser fc = new JFileChooser();
@@ -110,91 +165,97 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         return (resto < 2) ? 0 : 11 - resto;
     }
     
-    public void fazAlteracao() {
-        String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`, 'dbLatidude', 'dbLongitude') "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    public void fazAtualizacao() {
         String strCNPJ = txtCNPJ.getText();
         String strNome = txtNome.getText();
         String strLocalizacao = txtLocalizacao.getText();
-        java.util.List<String> strCaracSelecionadas = lstCaracteristicas.getSelectedValuesList();
-        String strCaracteristicas = String.join(";", strCaracSelecionadas);
+        java.util.List<String> carac = lstCaracteristicas.getSelectedValuesList();
+        String strCaracteristicas = String.join(";", carac);
         String strDescricao = txaDescricao.getText();
         String strContato = txtContato.getText();
-        String strLatitude = txtLatidude.getText();
-        String strLongitude = txtLongitude.getText();
         boolean boolAgendamento = ckbAgendamento.isSelected();
-        
-        if (strCNPJ.isEmpty() || strNome.isEmpty() || strLocalizacao.isEmpty() || strDescricao.isEmpty() || 
-            strContato.isEmpty() || strCaracSelecionadas.isEmpty() || strLatitude.isEmpty() || strLongitude.isEmpty()){
-            //Validação
-            JOptionPane.showMessageDialog(null, "Campos OBRIGATÓRIOS NÃO informados!");   
-        }
-        
-        if (fotosSelecionadas.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Insira ao menos uma foto!");
+
+        if (strCNPJ.isEmpty() || strNome.isEmpty() || strLocalizacao.isEmpty() || strDescricao.isEmpty()
+                || strContato.isEmpty() || carac.isEmpty()
+                || txtLatidude.getText().isEmpty() || txtLongitude.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Campos OBRIGATÓRIOS NÃO informados!");
+            return;
         }
         
         if (!validaCNPJ(strCNPJ)) {
             JOptionPane.showMessageDialog(this, "CNPJ inválido!");
-            txtCNPJ.setText("");
             txtCNPJ.requestFocus();
+            return;
         }
-    
-        else {
-            try {
-                conexao.setAutoCommit(false);
-                
-                pst = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-                //Preparação do comando para definir os valores
-                pst.setInt(1,SessaoUsuario.cdUsuarioLogado); //1 = t_usuarios_cdUsuarioPK
-                pst.setString(2,strCNPJ.replaceAll("\\D", "")); //2 = cdCNPJ
-                pst.setString(3,strNome); //3 = dsNome
-                pst.setString(4,strLocalizacao); //4 dsEndereco
-                pst.setString(5,strCaracteristicas); //5 = dsCaracteristicas
-                pst.setString(6,strDescricao); //6 = dsDescricao
-                pst.setDouble(7, 5.0); //7 = dbNota
-                pst.setString(8, strContato); //8 = nmContato
-                pst.setBoolean(9, boolAgendamento); //9 = bnAgendamento
-                double dbLatitude = Double.parseDouble(strLatitude);
-                pst.setDouble(10, dbLatitude);
-                double dbLongitude = Double.parseDouble(strLongitude);
-                pst.setDouble(11, dbLongitude);
-                //Determinação se a inclusão funcionou
-                int flagCadastro = pst.executeUpdate();
-                int cdPonto;
-                
-                try (ResultSet chaves = pst.getGeneratedKeys()) {
-                    if (!chaves.next()) throw new SQLException("Não foi possível obter o id do ponto.");
-                    cdPonto = chaves.getInt(1);
+        
+        boolean trocouFotos = !fotosSelecionadas.isEmpty();
+        if (!trocouFotos && !temFotosNoBanco) {
+            JOptionPane.showMessageDialog(this, "Insira ao menos uma foto!");
+            return;
+        }
+        
+        double dbLatitude, dbLongitude;
+        try {
+            dbLatitude = Double.parseDouble(txtLatidude.getText().trim().replace(",", "."));
+            dbLongitude = Double.parseDouble(txtLongitude.getText().trim().replace(",", "."));
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Latitude/longitude inválidas!");
+            return;
+        }
+
+        String sql = "UPDATE `dbaustra`.`t_pontos` SET `cdCNPJ`=?, `dsNome`=?, `dsEndereco`=?, "
+                   + "`dsCaracteristicas`=?, `dsDescricao`=?, `nmContato`=?, `bnAgendamento`=?, "
+                   + "`dbLatidude`=?, `dbLongitude`=? "
+                   + "WHERE `cdPontoPK`=? AND `t_usuarios_cdUsuarioPK`=?";
+
+        try {
+            conexao.setAutoCommit(false);
+
+            try (PreparedStatement pst = conexao.prepareStatement(sql)) {
+                pst.setString(1, strCNPJ.replaceAll("[^0-9A-Za-z]", "").toUpperCase());
+                pst.setString(2, strNome);
+                pst.setString(3, strLocalizacao);
+                pst.setString(4, strCaracteristicas);
+                pst.setString(5, strDescricao);
+                pst.setString(6, strContato);
+                pst.setBoolean(7, boolAgendamento);
+                pst.setDouble(8, dbLatitude);
+                pst.setDouble(9, dbLongitude);
+                pst.setInt(10, cdPonto);
+                pst.setInt(11, SessaoUsuario.cdUsuarioLogado); // só o dono altera
+                if (pst.executeUpdate() == 0) {
+                    throw new SQLException("Ponto não encontrado");
                 }
-                
-                String sqlFoto = "INSERT INTO dbaustra.t_fotos (t_pontos_cdPontoPK, imgFoto) VALUES (?, ?)";
-                try (PreparedStatement pstFoto = conexao.prepareStatement(sqlFoto)) {
+            }
+
+            if (trocouFotos) {
+                try (PreparedStatement del = conexao.prepareStatement(
+                        "DELETE FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ?")) {
+                    del.setInt(1, cdPonto);
+                    del.executeUpdate();
+                }
+                try (PreparedStatement ins = conexao.prepareStatement(
+                        "INSERT INTO dbaustra.t_fotos (t_pontos_cdPontoPK, imgFoto) VALUES (?, ?)")) {
                     for (File f : fotosSelecionadas) {
-                        pstFoto.setInt(1, cdPonto);
-                        pstFoto.setBytes(2, arquivoParaBytes(f));
-                        pstFoto.executeUpdate();
+                        ins.setInt(1, cdPonto);
+                        ins.setBytes(2, arquivoParaBytes(f));
+                        ins.executeUpdate();
                     }
                 }
-                
-                if (flagCadastro > 0){
-                    JOptionPane.showMessageDialog(this, "Seu cadastro foi realizado com sucesso! Seu ponto está disponível para consulta");
-                    conexao.commit();
-                    this.dispose();
-                }else {
-                    JOptionPane.showMessageDialog(this, "Houve um erro na inclusão dos dados no banco.");
-                }
-                
-            }catch(Exception varERRO) {
-                try {conexao.rollback();} catch (SQLException ignorado) {
-                JOptionPane.showMessageDialog(this, "Erro no banco de dados nessa tela: " +varERRO.toString());
-                System.out.println("Erro no banco de dados nessa tela: " +varERRO.toString());
-            }   finally {
-                    try{ conexao.setAutoCommit(true); } catch (SQLException ignorado){}
             }
+
+            conexao.commit();
+            JOptionPane.showMessageDialog(this, "Ponto atualizado com sucesso!");
+            this.dispose();
+
+        } catch (Exception e) {
+            try { conexao.rollback(); } catch (SQLException ignorado) { }
+            JOptionPane.showMessageDialog(this, "Erro ao atualizar o ponto: " + e);
+            System.out.println("Erro ao atualizar o ponto: " + e);
+        } finally {
+            try { conexao.setAutoCommit(true); } catch (SQLException ignorado) { }
         }
     }
-}
     
     public TelaConfiguracaoPonto() {
         initComponents();
@@ -479,7 +540,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
 
     private void btnConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmarActionPerformed
         // TODO add your handling code here:
-        fazAlteracao();
+        fazAtualizacao();
     }//GEN-LAST:event_btnConfirmarActionPerformed
 
     private void txtLatidudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLatidudeActionPerformed

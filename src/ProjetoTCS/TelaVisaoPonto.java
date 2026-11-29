@@ -125,7 +125,9 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         scpDescricao = new javax.swing.JScrollPane();
         txaDescricao = new javax.swing.JTextArea();
         lblLocalizacao = new javax.swing.JLabel();
-        lblMapa = new javax.swing.JLabel();
+        lblLongitude = new javax.swing.JLabel();
+        lblLatitude = new javax.swing.JLabel();
+        lblDicaLocal = new javax.swing.JLabel();
         btnRetornar = new javax.swing.JButton();
         barraMenu = new javax.swing.JMenuBar();
         mnMyCamping = new javax.swing.JMenu();
@@ -251,11 +253,20 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         pnVisaoPonto.add(scpDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 950, 460, 450));
 
         lblLocalizacao.setFont(new java.awt.Font("Segoe UI", 1, 32)); // NOI18N
-        lblLocalizacao.setText("Localização:");
+        lblLocalizacao.setText("Localização");
         pnVisaoPonto.add(lblLocalizacao, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 1440, -1, -1));
 
-        lblMapa.setText("jLabel1");
-        pnVisaoPonto.add(lblMapa, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 1490, 940, 330));
+        lblLongitude.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblLongitude.setText("Longitude:");
+        pnVisaoPonto.add(lblLongitude, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 1550, 870, 50));
+
+        lblLatitude.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblLatitude.setText("Latitude:");
+        pnVisaoPonto.add(lblLatitude, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 1490, 870, 50));
+
+        lblDicaLocal.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblDicaLocal.setText("Dica: Para conseguir a localização exata do ponto, insira essas informações no Google Maps!");
+        pnVisaoPonto.add(lblDicaLocal, new org.netbeans.lib.awtextra.AbsoluteConstraints(40, 1620, -1, -1));
 
         btnRetornar.setBackground(new java.awt.Color(245, 122, 0));
         btnRetornar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
@@ -425,14 +436,16 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
     private javax.swing.JMenuItem jMenuItem2;
     private javax.swing.JLabel lblCaracteristicas;
     private javax.swing.JLabel lblDescricao;
+    private javax.swing.JLabel lblDicaLocal;
     private javax.swing.JLabel lblEndereco;
     private javax.swing.JLabel lblImg;
     private javax.swing.JLabel lblImg1;
     private javax.swing.JLabel lblImg2;
     private javax.swing.JLabel lblImg3;
     private javax.swing.JLabel lblImg4;
+    private javax.swing.JLabel lblLatitude;
     private javax.swing.JLabel lblLocalizacao;
-    private javax.swing.JLabel lblMapa;
+    private javax.swing.JLabel lblLongitude;
     private javax.swing.JLabel lblNota;
     private javax.swing.JLabel lblThumbPonto;
     private javax.swing.JMenu mnDicas;

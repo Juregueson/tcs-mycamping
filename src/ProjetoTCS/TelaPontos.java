@@ -7,23 +7,72 @@ package ProjetoTCS;
 import AcessoDados.AcessoDados;
 import AcessoDados.SessaoUsuario;
 import java.sql.*;
+import javax.swing.JLabel;
         
 public class TelaPontos extends javax.swing.JFrame {
+    
     
     public void fazAbrirPonto(){
         TelaVisaoPonto tlVisaoPonto = new TelaVisaoPonto();
         tlVisaoPonto.setVisible(true);
     }
     
+    private void carregarPontos() {
+        // Agrupa as labels de cada ponto (índice 0 = ponto 1 ... índice 8 = ponto 9)
+        JLabel[] imgs   = {lblImgPonto1, lblImgPonto2, lblImgPonto3, lblImgPonto4, lblImgPonto5,
+                           lblImgPonto6, lblImgPonto7, lblImgPonto8, lblImgPonto9};
+        JLabel[] nomes  = {lblNomePonto1, lblNomePonto2, lblNomePonto3, lblNomePonto4, lblNomePonto5,
+                           lblNomePonto6, lblNomePonto7, lblNomePonto8, lblNomePonto9};
+        JLabel[] caracs  = {lblDescPonto1, lblDescPonto2, lblDescPonto3, lblDescPonto4, lblDescPonto5,
+                           lblDescPonto6, lblDescPonto7, lblDescPonto8, lblDescPonto9};
+        JLabel[] locais = {lblLocalPonto1, lblLocalPonto2, lblLocalPonto3, lblLocalPonto4, lblLocalPonto5,
+                           lblLocalPonto6, lblLocalPonto7, lblLocalPonto8, lblLocalPonto9};
+
+        // Começa com tudo escondido
+        for (int i = 0; i < 9; i++) {
+            imgs[i].setVisible(false);
+            nomes[i].setVisible(false);
+            caracs[i].setVisible(false);
+            locais[i].setVisible(false);
+        }
+
+        String sql = "SELECT dsNome, dsCaracteristicas, dsLocalizacao FROM t_pontos ORDER BY cdPontosPK LIMIT 9";
+
+        try (Connection con = AcessoDados.conector();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            int i = 0;
+            while (rs.next() && i < 9) {
+                nomes[i].setText(rs.getString("dsNome"));
+                caracs[i].setText(rs.getString("dsCaracteristicas"));
+                locais[i].setText(rs.getString("dsLocalizacao"));
+
+                // tooltip para textos que não cabem nos 240px
+                nomes[i].setToolTipText(rs.getString("dsNome"));
+                caracs[i].setToolTipText(rs.getString("dsCaractersticas"));
+                locais[i].setToolTipText(rs.getString("dsLocalizacao"));
+
+                // Só mostra se houve registro
+                imgs[i].setVisible(true);
+                nomes[i].setVisible(true);
+                caracs[i].setVisible(true);
+                locais[i].setVisible(true);
+                i++;
+            }
+        } catch (SQLException e) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Erro ao carregar os pontos: " + e.getMessage(),
+                    "Erro de banco", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaPontos.class.getName());
 
-    Connection conexao = null; //variável da conexão
-    PreparedStatement pst = null; //variável que pega os comandos e executa
-    ResultSet rs = null; //variável que pega o resultado do comando
 
     public TelaPontos() {
         initComponents();
-        conexao = AcessoDados.conector();
+        Connection conexao = AcessoDados.conector();
         spPontos.getVerticalScrollBar().setUnitIncrement(16);
         mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
         //LEMBRE SE SETAR UM cdPonto PARA SER O PONTO QUE FOI SELECIONADO PARA ABRIR O TelaVisaoPonto ADEQUADAMENTE

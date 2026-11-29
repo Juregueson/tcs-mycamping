@@ -111,7 +111,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
     }
     
     public void fazCadastro() {
-        String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`, 'dbLatidude', 'dbLongitude') "
+        String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`, `dbLatidude`, `dbLongitude`) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String strCNPJ = txtCNPJ.getText();
         String strNome = txtNome.getText();
@@ -147,7 +147,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
                 pst = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
                 //Preparação do comando para definir os valores
                 pst.setInt(1,SessaoUsuario.cdUsuarioLogado); //1 = t_usuarios_cdUsuarioPK
-                pst.setString(2,strCNPJ.replaceAll("\\D", "")); //2 = cdCNPJ
+                pst.setString(2,strCNPJ.replaceAll("[^0-9A-Za-z]", "")); //2 = cdCNPJ
                 pst.setString(3,strNome); //3 = dsNome
                 pst.setString(4,strLocalizacao); //4 dsEndereco
                 pst.setString(5,strCaracteristicas); //5 = dsCaracteristicas
@@ -168,7 +168,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
                     cdPonto = chaves.getInt(1);
                 }
                 
-                String sqlFoto = "INSERT INTO dbaustra.t_fotos (t_pontos_cdPontoPK, imgFoto) VALUES (?, ?)";
+                String sqlFoto = "INSERT INTO dbaustra.t_fotos (t_pontos_cdPontoPK, blFotos) VALUES (?, ?)";
                 try (PreparedStatement pstFoto = conexao.prepareStatement(sqlFoto)) {
                     for (File f : fotosSelecionadas) {
                         pstFoto.setInt(1, cdPonto);
