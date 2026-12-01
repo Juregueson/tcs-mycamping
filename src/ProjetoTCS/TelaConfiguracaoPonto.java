@@ -62,12 +62,12 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         }
 
         try (PreparedStatement pst = conexao.prepareStatement(
-                "SELECT imgFoto FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK LIMIT 1")) {
+                "SELECT blFotos FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK LIMIT 1")) {
             pst.setInt(1, cdPonto);
             try (ResultSet rs = pst.executeQuery()) {
                 if (rs.next()) {
                     temFotosNoBanco = true;
-                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(rs.getBytes("imgFoto")));
+                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(rs.getBytes("blFotos")));
                     lblFotos.setIcon(new ImageIcon(escala(img, 376, 266)));
                     lblFotos.setText("");
                     lblFotos.setToolTipText("Clique para substituir as fotos");
@@ -382,7 +382,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         barraMenu = new javax.swing.JMenuBar();
         mnMyCamping = new javax.swing.JMenu();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Configuracao do ponto");
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 

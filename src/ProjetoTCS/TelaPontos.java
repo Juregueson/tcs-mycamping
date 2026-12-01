@@ -149,7 +149,7 @@ public class TelaPontos extends javax.swing.JFrame {
         mnSobre = new javax.swing.JMenu();
         mnPerfil = new javax.swing.JMenu();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Pontos");
         setBackground(new java.awt.Color(252, 247, 232));
         setResizable(false);

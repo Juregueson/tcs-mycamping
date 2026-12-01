@@ -200,10 +200,9 @@ public class TelaCadastroPerfil extends javax.swing.JFrame {
         barraMenu = new javax.swing.JMenuBar();
         mnMyCamping = new javax.swing.JMenu();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Cadastro");
         setMinimumSize(new java.awt.Dimension(900, 690));
-        setPreferredSize(new java.awt.Dimension(900, 690));
         setResizable(false);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 

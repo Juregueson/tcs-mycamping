@@ -85,7 +85,7 @@ public class TelaLoginPerfil extends javax.swing.JFrame {
         barraMenu = new javax.swing.JMenuBar();
         mnMyCamping = new javax.swing.JMenu();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Login");
         setBackground(new java.awt.Color(46, 77, 48));
         setResizable(false);

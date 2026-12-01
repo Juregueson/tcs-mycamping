@@ -251,7 +251,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         barraMenu = new javax.swing.JMenuBar();
         mnMyCamping = new javax.swing.JMenu();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Cadastro de ponto");
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 

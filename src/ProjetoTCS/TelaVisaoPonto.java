@@ -22,23 +22,24 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
     
     public void carregaFotos(int cdPonto) {
         fotos.clear();
-        String sql = "SELECT blFotos FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK";
+        String sql = "SELECT blFotos FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotosPK";
         try {
             pst = conexao.prepareStatement(sql);
             pst.setInt(1, cdPonto);
             rs = pst.executeQuery();
             while (rs.next()) {
-                fotos.add(rs.getBytes("imgFoto"));
+                fotos.add(rs.getBytes("blFotos"));
             }
             //ATENÇÃO:QUALQUER ERRO NAS IMAGENS OLHE AQUI PRIMEIRO!!!
             }catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Erro ao carregar fotos: " + e);
             }
         fotoAtual = 0;
+        mostraMiniaturas();
         mostraFoto();
     }
 
-    private ImageIcon bytesParaIcone(byte[] dados, int w, int h) {
+    public ImageIcon bytesParaIcone(byte[] dados, int w, int h) {
         try {
             java.awt.image.BufferedImage img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(dados));
             double f = Math.min((double) w / img.getWidth(), (double) h / img.getHeight());
@@ -59,6 +60,27 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         lblImg1.setIcon(bytesParaIcone(fotos.get(fotoAtual), 496, 266)); // tamanho da lblImg1 (500x270)
     }
     
+    private void mostraMiniaturas() {
+    javax.swing.JLabel[] minis = {lblImg2, lblImg3, lblImg4};
+    for (int i = 0; i < minis.length; i++) {
+        if (i < fotos.size()) {
+            minis[i].setIcon(bytesParaIcone(fotos.get(i), 156, 116)); // label é 160x120, descontando a borda
+            minis[i].setText("");
+            minis[i].setVisible(true);
+            minis[i].setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        } else {
+            minis[i].setIcon(null);   // remove a imagem de exemplo do initComponents
+            minis[i].setVisible(false); // sem foto nessa posição, esconde a miniatura
+        }
+    }
+}
+    private void selecionaFoto(int indice) {
+    if (indice < fotos.size()) {
+        fotoAtual = indice;
+        mostraFoto();
+    }
+}
+    
     public TelaVisaoPonto() {
         initComponents();
         conexao = AcessoDados.conector();
@@ -68,11 +90,24 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         lblImg1.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0,0,0), 2));
         txaCaracteristicas.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0,0,0), 2));
         txaDescricao.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0,0,0), 2));
+        String txtContato = lblContato.toString();
+        if (txtContato.isEmpty()){
+            lblContato.isVisible(false);
+        }
         mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
+        lblImg2.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) { selecionaFoto(0); }
+        });
+        lblImg3.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) { selecionaFoto(1); }
+        });
+        lblImg4.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) { selecionaFoto(2); }
+        });
     }
 
     public void carregaPonto(int cdPonto) {
-        String sql = "SELECT dsNome, dsCaracteristicas, bnAgendamento FROM dbaustra.t_pontos WHERE cdPontoPK = ?"; //COLOCAR O RESTANTE DAS COISAS DEPOIS
+        String sql = "SELECT dsNome, dsEndereco, dsCaracteristicas, dsDescricao, dbNota, nmContato, dbLatitude, dbLongitude, bnAgendamento FROM dbaustra.t_pontos WHERE cdPontoPK = ?"; //COLOCAR O RESTANTE DAS COISAS DEPOIS
         try {
             pst = conexao.prepareStatement(sql);
             pst.setInt(1, cdPonto);
@@ -80,12 +115,19 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
             if (rs.next()) {
                     //coloca o nome
                     lblThumbPonto.setText(rs.getString("dsNome"));
+                    lblEndereco.setText(rs.getString("dsEndereco"));
+                    lblNota.setText(String.valueOf(rs.getDouble("dbNota")));
+                    txaDescricao.setText(rs.getString("dsDescricao"));
+                    lblContato.setText(rs.getString("nmContato"));
+                    lblLatitude.setText("Latitude: " + rs.getDouble("dbLatitude"));
+                    lblLongitude.setText("Longitude: " + rs.getDouble("dbLongitude"));
                     //define se pode agendar
                     boolean boolAgendamento = rs.getBoolean("bnAgendamento");
                     btnAgendar.setEnabled(boolAgendamento);
-                    //define as fotos
-                    if (!fotos.isEmpty()) lblImg.setIcon(bytesParaIcone(fotos.get(0), 586, 356));
-                    lblImg.setIcon(bytesParaIcone(fotos.get(0), 156, 126));
+                    //define as fotos se não possuir
+                    if (!fotos.isEmpty()) {
+                        lblImg.setIcon(bytesParaIcone(fotos.get(0), 590, 360));
+                    }
                     //define as caracteristicas
                     String[] itens = rs.getString("dsCaracteristicas").split(";");
                     StringBuilder sb = new StringBuilder();
@@ -115,12 +157,13 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         lblImg2 = new javax.swing.JLabel();
         lblImg3 = new javax.swing.JLabel();
         lblImg4 = new javax.swing.JLabel();
-        lblEndereco = new javax.swing.JLabel();
+        lblContato = new javax.swing.JLabel();
         lblNota = new javax.swing.JLabel();
         btnAgendar = new javax.swing.JButton();
         lblCaracteristicas = new javax.swing.JLabel();
         scpCaracteristicas = new javax.swing.JScrollPane();
         txaCaracteristicas = new javax.swing.JTextArea();
+        lblEndereco = new javax.swing.JLabel();
         lblDescricao = new javax.swing.JLabel();
         scpDescricao = new javax.swing.JScrollPane();
         txaDescricao = new javax.swing.JTextArea();
@@ -140,7 +183,7 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         mnSobre = new javax.swing.JMenu();
         mnPerfil = new javax.swing.JMenu();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Consulta do ponto");
         setMinimumSize(new java.awt.Dimension(1020, 900));
         setResizable(false);
@@ -204,9 +247,9 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         lblImg4.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         pnVisaoPonto.add(lblImg4, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 750, 160, 120));
 
-        lblEndereco.setFont(new java.awt.Font("Segoe UI", 0, 32)); // NOI18N
-        lblEndereco.setText("Cidade, UF");
-        pnVisaoPonto.add(lblEndereco, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 470, -1, -1));
+        lblContato.setFont(new java.awt.Font("Segoe UI", 0, 32)); // NOI18N
+        lblContato.setText("(xx)xxxxxxxxx");
+        pnVisaoPonto.add(lblContato, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 570, -1, -1));
 
         lblNota.setFont(new java.awt.Font("Segoe UI", 0, 32)); // NOI18N
         lblNota.setIcon(new javax.swing.ImageIcon(getClass().getResource("/Imagens/estrela.png"))); // NOI18N
@@ -239,6 +282,10 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
 
         pnVisaoPonto.add(scpCaracteristicas, new org.netbeans.lib.awtextra.AbsoluteConstraints(520, 950, 460, 450));
 
+        lblEndereco.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        lblEndereco.setText("Cidade, UF");
+        pnVisaoPonto.add(lblEndereco, new org.netbeans.lib.awtextra.AbsoluteConstraints(570, 470, -1, -1));
+
         lblDescricao.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblDescricao.setText("Descrição:");
         pnVisaoPonto.add(lblDescricao, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 920, -1, -1));
@@ -246,6 +293,8 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         txaDescricao.setEditable(false);
         txaDescricao.setBackground(new java.awt.Color(240, 228, 202));
         txaDescricao.setColumns(20);
+        txaDescricao.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        txaDescricao.setLineWrap(true);
         txaDescricao.setRows(5);
         txaDescricao.setBorder(null);
         scpDescricao.setViewportView(txaDescricao);
@@ -435,6 +484,7 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
     private javax.swing.JMenuItem jMenuItem1;
     private javax.swing.JMenuItem jMenuItem2;
     private javax.swing.JLabel lblCaracteristicas;
+    private javax.swing.JLabel lblContato;
     private javax.swing.JLabel lblDescricao;
     private javax.swing.JLabel lblDicaLocal;
     private javax.swing.JLabel lblEndereco;
