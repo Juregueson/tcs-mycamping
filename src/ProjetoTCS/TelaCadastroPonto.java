@@ -140,7 +140,6 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "CNPJ inválido!");
             txtCNPJ.setText("");
             txtCNPJ.requestFocus();
-            return;
         }
     
         else {
@@ -183,6 +182,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
                 if (flagCadastro > 0){
                     JOptionPane.showMessageDialog(this, "Seu cadastro foi realizado com sucesso! Seu ponto está disponível para consulta");
                     conexao.commit();
+                    TelaHome.mniConfigPonto.setEnabled(true);
                     this.dispose();
                 }else {
                     JOptionPane.showMessageDialog(this, "Houve um erro na inclusão dos dados no banco.");

@@ -5,6 +5,7 @@
  */
 package ProjetoTCS;
 
+import AcessoDados.*;
 import AcessoDados.SessaoUsuario;
 import java.awt.Color;
 import javax.swing.JOptionPane;
@@ -15,7 +16,7 @@ public class TelaHome extends javax.swing.JFrame {
         initComponents();
         btnHomeCadastro.setEnabled(false);
         if (SessaoUsuario.cdUsuarioLogado == 0){
-            mniCadastro.isEnabled();
+            mniConfigPonto.setEnabled(false);
         }
     }
 
@@ -41,7 +42,7 @@ public class TelaHome extends javax.swing.JFrame {
         mnBreveDicas = new javax.swing.JMenuItem();
         mnSobre = new javax.swing.JMenu();
         mnPerfil = new javax.swing.JMenu();
-        mniCadastro = new javax.swing.JMenuItem();
+        mniConfigPonto = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Home");
@@ -220,8 +221,13 @@ public class TelaHome extends javax.swing.JFrame {
             }
         });
 
-        mniCadastro.setText("Para cadastrar um ponto, faça login!");
-        mnPerfil.add(mniCadastro);
+        mniConfigPonto.setText("Configuração do ponto");
+        mniConfigPonto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniConfigPontoActionPerformed(evt);
+            }
+        });
+        mnPerfil.add(mniConfigPonto);
 
         barraMenu.add(mnPerfil);
 
@@ -279,6 +285,11 @@ public class TelaHome extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnHomeCadastroMouseClicked
 
+    private void mniConfigPontoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniConfigPontoActionPerformed
+        // TODO add your handling code here:
+        
+    }//GEN-LAST:event_mniConfigPontoActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -332,7 +343,7 @@ public class TelaHome extends javax.swing.JFrame {
     public static javax.swing.JMenu mnPerfil;
     private javax.swing.JMenu mnPontos;
     private javax.swing.JMenu mnSobre;
-    private javax.swing.JMenuItem mniCadastro;
+    public static javax.swing.JMenuItem mniConfigPonto;
     private javax.swing.JPanel pnPainelHome;
     // End of variables declaration//GEN-END:variables
 }
