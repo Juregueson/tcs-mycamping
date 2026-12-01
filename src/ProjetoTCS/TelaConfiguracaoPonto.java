@@ -30,7 +30,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     public void carregaPonto(int cdPonto) {
         this.cdPonto = cdPonto;
         String sql = "SELECT cdCNPJ, dsNome, dsEndereco, dsCaracteristicas, dsDescricao, "
-                   + "nmContato, bnAgendamento, dbLatidude, dbLongitude "
+                   + "nmContato, bnAgendamento, dbLatitude, dbLongitude "
                    + "FROM dbaustra.t_pontos WHERE cdPontoPK = ?";
         try (PreparedStatement pst = conexao.prepareStatement(sql)) {
             pst.setInt(1, cdPonto);
@@ -62,7 +62,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         }
 
         try (PreparedStatement pst = conexao.prepareStatement(
-                "SELECT blFotos FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotoPK LIMIT 1")) {
+                "SELECT blFotos FROM dbaustra.t_fotos WHERE t_pontos_cdPontoPK = ? ORDER BY cdFotosPK LIMIT 1")) {
             pst.setInt(1, cdPonto);
             try (ResultSet rs = pst.executeQuery()) {
                 if (rs.next()) {
@@ -233,7 +233,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
                     del.executeUpdate();
                 }
                 try (PreparedStatement ins = conexao.prepareStatement(
-                        "INSERT INTO dbaustra.t_fotos (t_pontos_cdPontoPK, imgFoto) VALUES (?, ?)")) {
+                        "INSERT INTO dbaustra.t_fotos (t_pontos_cdPontoPK, blFotos) VALUES (?, ?)")) {
                     for (File f : fotosSelecionadas) {
                         ins.setInt(1, cdPonto);
                         ins.setBytes(2, arquivoParaBytes(f));

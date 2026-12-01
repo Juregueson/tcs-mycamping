@@ -111,7 +111,7 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
     }
     
     public void fazCadastro() {
-        String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`, `dbLatidude`, `dbLongitude`) "
+        String sql = "INSERT INTO `dbaustra`.`t_pontos` (`t_usuarios_cdUsuarioPK`, `cdCNPJ`, `dsNome`, `dsEndereco`, `dsCaracteristicas`, `dsDescricao`, `dbNota`, `nmContato`, `bnAgendamento`, `dbLatitude`, `dbLongitude`) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String strCNPJ = txtCNPJ.getText();
         String strNome = txtNome.getText();
@@ -141,8 +141,6 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
             txtCNPJ.setText("");
             txtCNPJ.requestFocus();
         }
-    
-        else {
             try {
                 conexao.setAutoCommit(false);
                 
@@ -188,15 +186,13 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
                     JOptionPane.showMessageDialog(this, "Houve um erro na inclusão dos dados no banco.");
                 }
                 
-            }catch(Exception varERRO) {
-                try {conexao.rollback();} catch (SQLException ignorado) {
-                JOptionPane.showMessageDialog(this, "Erro no banco de dados nessa tela: " +varERRO.toString());
-                System.out.println("Erro no banco de dados nessa tela: " +varERRO.toString());
-            }   finally {
-                    try{ conexao.setAutoCommit(true); } catch (SQLException ignorado){}
-            }
+            }catch (Exception varERRO) {
+                try { conexao.rollback(); } catch (SQLException ignorado) { }
+                JOptionPane.showMessageDialog(this, "Erro no banco de dados nessa tela: " + varERRO);
+                varERRO.printStackTrace();
+            } finally {
+                try { conexao.setAutoCommit(true); } catch (SQLException ignorado) { }
         }
-    }
 }
     
     public TelaCadastroPonto() {

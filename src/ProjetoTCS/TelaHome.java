@@ -42,6 +42,7 @@ public class TelaHome extends javax.swing.JFrame {
         mnBreveDicas = new javax.swing.JMenuItem();
         mnSobre = new javax.swing.JMenu();
         mnPerfil = new javax.swing.JMenu();
+        mniLogin = new javax.swing.JMenuItem();
         mniConfigPonto = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -221,6 +222,14 @@ public class TelaHome extends javax.swing.JFrame {
             }
         });
 
+        mniLogin.setText("Login");
+        mniLogin.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mniLoginActionPerformed(evt);
+            }
+        });
+        mnPerfil.add(mniLogin);
+
         mniConfigPonto.setText("Configuração do ponto");
         mniConfigPonto.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -274,8 +283,6 @@ public class TelaHome extends javax.swing.JFrame {
 
     private void mnPerfilMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_mnPerfilMouseClicked
         // TODO add your handling code here:
-        TelaLoginPerfil tlLoginPerfil = new TelaLoginPerfil();
-        tlLoginPerfil.setVisible(true);
     }//GEN-LAST:event_mnPerfilMouseClicked
 
     private void btnHomeCadastroMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnHomeCadastroMouseClicked
@@ -287,8 +294,15 @@ public class TelaHome extends javax.swing.JFrame {
 
     private void mniConfigPontoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniConfigPontoActionPerformed
         // TODO add your handling code here:
-        
+        TelaConfiguracaoPonto tlConfigPonto = new TelaConfiguracaoPonto();
+        tlConfigPonto.setVisible(true);
     }//GEN-LAST:event_mniConfigPontoActionPerformed
+
+    private void mniLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniLoginActionPerformed
+        // TODO add your handling code here:
+        TelaLoginPerfil tlLoginPerfil = new TelaLoginPerfil();
+        tlLoginPerfil.setVisible(true);
+    }//GEN-LAST:event_mniLoginActionPerformed
 
     /**
      * @param args the command line arguments
@@ -344,6 +358,7 @@ public class TelaHome extends javax.swing.JFrame {
     private javax.swing.JMenu mnPontos;
     private javax.swing.JMenu mnSobre;
     public static javax.swing.JMenuItem mniConfigPonto;
+    private javax.swing.JMenuItem mniLogin;
     private javax.swing.JPanel pnPainelHome;
     // End of variables declaration//GEN-END:variables
 }

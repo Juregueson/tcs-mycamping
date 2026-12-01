@@ -8,10 +8,27 @@ import AcessoDados.AcessoDados;
 import AcessoDados.SessaoUsuario;
 import java.sql.*;
 import javax.swing.JLabel;
-        
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.SwingConstants; 
+
 public class TelaPontos extends javax.swing.JFrame {
     
     private final int[] cdPontos = new int[9];
+    
+    private ImageIcon bytesParaIcone(byte[] dados, int largura, int altura) {
+        try {
+            BufferedImage img = ImageIO.read(new ByteArrayInputStream(dados));
+            if (img == null) return null;
+            double f = Math.min((double) largura / img.getWidth(), (double) altura / img.getHeight());
+            return new ImageIcon(img.getScaledInstance((int) (img.getWidth() * f),
+                    (int) (img.getHeight() * f), java.awt.Image.SCALE_SMOOTH));
+        } catch (Exception e) {
+            return null;
+        }
+    }
     
     public void fazAbrirPonto(int numeroPonto){
         int cdPonto = cdPontos[numeroPonto - 1];
@@ -42,8 +59,11 @@ public class TelaPontos extends javax.swing.JFrame {
             locais[i].setVisible(false);
         }
 
-        String sql = "SELECT cdPontoPK, dsNome, dsCaracteristicas, dsEndereco "
-                   + "FROM dbaustra.t_pontos ORDER BY cdPontoPK LIMIT 9";
+        String sql = "SELECT p.cdPontoPK, p.dsNome, p.dsCaracteristicas, p.dsEndereco, "
+                   + "(SELECT f.blFotos FROM dbaustra.t_fotos f "
+                   + "  WHERE f.t_pontos_cdPontoPK = p.cdPontoPK "
+                   + "  ORDER BY f.cdFotosPK LIMIT 1) AS foto "
+                   + "FROM dbaustra.t_pontos p ORDER BY p.cdPontoPK LIMIT 9";
 
         try (Connection conexao = AcessoDados.conector();
              PreparedStatement pst = conexao.prepareStatement(sql);
@@ -61,6 +81,17 @@ public class TelaPontos extends javax.swing.JFrame {
                 caracs[i].setToolTipText(rs.getString("dsCaracteristicas"));
                 locais[i].setToolTipText(rs.getString("dsEndereco"));
 
+                byte[] foto = rs.getBytes("foto");
+                ImageIcon icone = (foto != null) ? bytesParaIcone(foto, 236, 176) : null; // 240x180 menos a borda
+                imgs[i].setHorizontalAlignment(SwingConstants.CENTER);
+                if (icone != null) {
+                    imgs[i].setIcon(icone);
+                    imgs[i].setText("");
+                } else {
+                    imgs[i].setIcon(null);
+                    imgs[i].setText("Sem foto");
+                }
+            
                 imgs[i].setVisible(true);
                 nomes[i].setVisible(true);
                 caracs[i].setVisible(true);
