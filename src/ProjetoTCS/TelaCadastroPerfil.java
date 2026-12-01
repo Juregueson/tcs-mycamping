@@ -87,60 +87,69 @@ public class TelaCadastroPerfil extends javax.swing.JFrame {
         if (strCPF.isEmpty() || strNome.isEmpty() || strEmail.isEmpty() || strSenha.isEmpty() ||
             strSenhaCon.isEmpty() || strDtNasc.isEmpty()){
             //Validação
-            JOptionPane.showMessageDialog(null, "Campos OBRIGATÓRIOS NÃO informados!");   
+            JOptionPane.showMessageDialog(null, "Campos OBRIGATÓRIOS NÃO informados!"); 
+            return;
         }
         
         if (!validaEmail(strEmail)){
             JOptionPane.showMessageDialog(null, "Email inválido! Insira um email correto.");
             txtEmail.setText("");
+            return;
         }
         
         if (!validaCPF(strCPF)) {
-        JOptionPane.showMessageDialog(this, "CPF inválido!");
-        txtCPF.setText("");
+            JOptionPane.showMessageDialog(this, "CPF inválido!");
+            txtCPF.setText("");
+            return;
         }
         
         String dataBanco = converteData(strDtNasc);
-        if (dataBanco == null) {
-        JOptionPane.showMessageDialog(this, "Data de nascimento inválida! Use o formato dd/mm/aaaa");
-        txtDtNasc.requestFocus();
-        return;
+            if (dataBanco == null) {
+            JOptionPane.showMessageDialog(this, "Data de nascimento inválida! Use o formato dd/mm/aaaa");
+            txtDtNasc.requestFocus();
+            return;
         }
     
         if (!strSenha.contentEquals(strSenhaCon)) {
             JOptionPane.showMessageDialog(null, "As senhas não estão iguais!");
             txtSenha.setText("");
             txtSenhaCon.setText("");
+            return;
         }
         
         if (strSenha.length() < 8){
             JOptionPane.showMessageDialog(null, "A sua senha tem menos de 8 caracteres!");
             txtSenha.setText("");
             txtSenhaCon.setText("");
+            return;
         }
         
         if (!strSenha.matches(".*[A-Z].*")){
             JOptionPane.showMessageDialog(null, "A sua senha não tem ao menos um caracter maiúsculo!");
             txtSenha.setText("");
             txtSenhaCon.setText("");
+            return;
         }
         
         if (!strSenha.matches(".*[a-z].*")){
             JOptionPane.showMessageDialog(null, "A sua senha não tem ao menos um caracter minúsculo!");
             txtSenha.setText("");
             txtSenhaCon.setText("");
+            return;
         }
         
         if (!strSenha.matches(".*[0-9].*")){
             JOptionPane.showMessageDialog(null, "A sua senha não tem ao menos um número!");
             txtSenha.setText("");
             txtSenhaCon.setText("");
+            return;
         }
         
         if (!strSenha.matches(".*[^A-Za-z0-9].*")){
             JOptionPane.showMessageDialog(null, "A sua senha não tem ao menos um caracter especial!");
             txtSenha.setText("");
             txtSenhaCon.setText("");
+            return;
         }else {
             try {
                 pst = conexao.prepareStatement(sql);

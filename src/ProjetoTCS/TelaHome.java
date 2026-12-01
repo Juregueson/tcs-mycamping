@@ -5,13 +5,18 @@
  */
 package ProjetoTCS;
 
+import AcessoDados.SessaoUsuario;
 import java.awt.Color;
+import javax.swing.JOptionPane;
 
 public class TelaHome extends javax.swing.JFrame {
 
     public TelaHome() {
         initComponents();
         btnHomeCadastro.setEnabled(false);
+        if (SessaoUsuario.cdUsuarioLogado == 0){
+            mniCadastro.isEnabled();
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -36,6 +41,7 @@ public class TelaHome extends javax.swing.JFrame {
         mnBreveDicas = new javax.swing.JMenuItem();
         mnSobre = new javax.swing.JMenu();
         mnPerfil = new javax.swing.JMenu();
+        mniCadastro = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Home");
@@ -100,6 +106,11 @@ public class TelaHome extends javax.swing.JFrame {
         btnHomeCadastro.setIconTextGap(0);
         btnHomeCadastro.setOpaque(true);
         btnHomeCadastro.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        btnHomeCadastro.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                btnHomeCadastroMouseClicked(evt);
+            }
+        });
         btnHomeCadastro.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnHomeCadastroActionPerformed(evt);
@@ -208,6 +219,10 @@ public class TelaHome extends javax.swing.JFrame {
                 mnPerfilActionPerformed(evt);
             }
         });
+
+        mniCadastro.setText("Para cadastrar um ponto, faça login!");
+        mnPerfil.add(mniCadastro);
+
         barraMenu.add(mnPerfil);
 
         setJMenuBar(barraMenu);
@@ -225,8 +240,8 @@ public class TelaHome extends javax.swing.JFrame {
 
     private void btnHomeCadastroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHomeCadastroActionPerformed
         // TODO add your handling code here:
-        TelaPontos tlpontos = new TelaPontos();
-        tlpontos.setVisible(true);
+        TelaCadastroPonto tlcadponto = new TelaCadastroPonto();
+        tlcadponto.setVisible(true);
     }//GEN-LAST:event_btnHomeCadastroActionPerformed
 
     private void mnBreveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mnBreveActionPerformed
@@ -256,6 +271,13 @@ public class TelaHome extends javax.swing.JFrame {
         TelaLoginPerfil tlLoginPerfil = new TelaLoginPerfil();
         tlLoginPerfil.setVisible(true);
     }//GEN-LAST:event_mnPerfilMouseClicked
+
+    private void btnHomeCadastroMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnHomeCadastroMouseClicked
+        // TODO add your handling code here:
+        if (!btnHomeCadastro.isEnabled()){
+            JOptionPane.showMessageDialog(this, "Faça login primeiro para poder cadastrar!");
+        }
+    }//GEN-LAST:event_btnHomeCadastroMouseClicked
 
     /**
      * @param args the command line arguments
@@ -310,6 +332,7 @@ public class TelaHome extends javax.swing.JFrame {
     public static javax.swing.JMenu mnPerfil;
     private javax.swing.JMenu mnPontos;
     private javax.swing.JMenu mnSobre;
+    private javax.swing.JMenuItem mniCadastro;
     private javax.swing.JPanel pnPainelHome;
     // End of variables declaration//GEN-END:variables
 }

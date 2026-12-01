@@ -83,6 +83,9 @@ public class TelaPontos extends javax.swing.JFrame {
         carregarPontos();
         spPontos.getVerticalScrollBar().setUnitIncrement(16);
         mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
+        if (SessaoUsuario.cdUsuarioLogado == 0){
+            mniCadastro.isEnabled();
+        }
     }
 
     /**
@@ -148,6 +151,7 @@ public class TelaPontos extends javax.swing.JFrame {
         jMenuItem2 = new javax.swing.JMenuItem();
         mnSobre = new javax.swing.JMenu();
         mnPerfil = new javax.swing.JMenu();
+        mniCadastro = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Pontos");
@@ -777,6 +781,11 @@ public class TelaPontos extends javax.swing.JFrame {
         mnPerfil.setToolTipText("");
         mnPerfil.setMargin(new java.awt.Insets(3, 280, 3, 20));
         mnPerfil.setOpaque(true);
+
+        mniCadastro.setText("Para fazer cadastro, acesse pela tela Home!");
+        mniCadastro.setEnabled(false);
+        mnPerfil.add(mniCadastro);
+
         barraMenu.add(mnPerfil);
 
         setJMenuBar(barraMenu);
@@ -1078,6 +1087,7 @@ public class TelaPontos extends javax.swing.JFrame {
     public static javax.swing.JMenu mnPerfil;
     private javax.swing.JMenu mnPontos;
     private javax.swing.JMenu mnSobre;
+    private javax.swing.JMenuItem mniCadastro;
     private javax.swing.JPanel pnPontos;
     private javax.swing.JScrollPane spPontos;
     // End of variables declaration//GEN-END:variables

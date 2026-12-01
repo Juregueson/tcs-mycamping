@@ -92,7 +92,7 @@ public class TelaVisaoPonto extends javax.swing.JFrame {
         txaDescricao.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0,0,0), 2));
         String txtContato = lblContato.toString();
         if (txtContato.isEmpty()){
-            lblContato.isVisible(false);
+            lblContato.setText("");
         }
         mnPerfil.setText(SessaoUsuario.strUsuarioLogado);
         lblImg2.addMouseListener(new java.awt.event.MouseAdapter() {

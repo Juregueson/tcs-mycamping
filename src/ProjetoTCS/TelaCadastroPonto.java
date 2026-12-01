@@ -127,17 +127,20 @@ public class TelaCadastroPonto extends javax.swing.JFrame {
         if (strCNPJ.isEmpty() || strNome.isEmpty() || strLocalizacao.isEmpty() || strDescricao.isEmpty() || 
             strContato.isEmpty() || strCaracSelecionadas.isEmpty() || strLatitude.isEmpty() || strLongitude.isEmpty()){
             //Validação
-            JOptionPane.showMessageDialog(null, "Campos OBRIGATÓRIOS NÃO informados!");   
+            JOptionPane.showMessageDialog(null, "Campos OBRIGATÓRIOS NÃO informados!"); 
+            return;
         }
         
         if (fotosSelecionadas.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Insira ao menos uma foto!");
+            return;
         }
         
         if (!validaCNPJ(strCNPJ)) {
             JOptionPane.showMessageDialog(this, "CNPJ inválido!");
             txtCNPJ.setText("");
             txtCNPJ.requestFocus();
+            return;
         }
     
         else {
