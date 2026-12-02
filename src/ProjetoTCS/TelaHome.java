@@ -9,15 +9,36 @@ import AcessoDados.*;
 import AcessoDados.SessaoUsuario;
 import java.awt.Color;
 import javax.swing.JOptionPane;
+import java.sql.*;
 
 public class TelaHome extends javax.swing.JFrame {
 
+    public static int buscaPontoDoUsuario() {
+        if (!SessaoUsuario.estaLogado()) return 0;
+
+        String sql = "SELECT cdPontoPK FROM dbaustra.t_pontos "
+                   + "WHERE t_usuarios_cdUsuarioPK = ? LIMIT 1";
+        try (Connection con = AcessoDados.conector();
+             PreparedStatement pst = con.prepareStatement(sql)) {
+            pst.setInt(1, SessaoUsuario.cdUsuarioLogado);
+            try (ResultSet rs = pst.executeQuery()) {
+                return rs.next() ? rs.getInt("cdPontoPK") : 0;
+            }
+        } catch (Exception e) {
+            System.out.println("Erro ao buscar ponto do usuário: " + e);
+            return 0;
+        }
+    }
+
+    // habilita ou desabilita o item de menu
+    public static void atualizaMenuConfig() {
+        mniConfigPonto.setEnabled(buscaPontoDoUsuario() > 0);
+    }
+    
     public TelaHome() {
         initComponents();
         btnHomeCadastro.setEnabled(false);
-        if (SessaoUsuario.cdUsuarioLogado == 0){
-            mniConfigPonto.setEnabled(false);
-        }
+        atualizaMenuConfig();
     }
 
     @SuppressWarnings("unchecked")

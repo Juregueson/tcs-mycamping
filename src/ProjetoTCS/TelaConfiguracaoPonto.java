@@ -313,6 +313,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
             }
 
             conexao.commit();
+            TelaHome.atualizaMenuConfig();
             JOptionPane.showMessageDialog(this, "Ponto excluído com sucesso!");
             this.dispose();
 
@@ -328,6 +329,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     public TelaConfiguracaoPonto() {
         initComponents();
         conexao = AcessoDados.conector();
+        carregaPonto(cdPonto);
         scpCadastroPonto.getVerticalScrollBar().setUnitIncrement(16);
         lblFotos.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         lblFotos.setHorizontalAlignment(SwingConstants.CENTER);

@@ -44,6 +44,7 @@ public class TelaLoginPerfil extends javax.swing.JFrame {
                 SessaoUsuario.strUsuarioLogado = rs.getString("dsNome");
                 System.out.println(cdChaveUsuario);
                 TelaHome.btnHomeCadastro.setEnabled(true);
+                TelaHome.atualizaMenuConfig();
                 this.dispose();
             }else {
                 JOptionPane.showMessageDialog(this, "Email ou usuário não cadastrados no sistema.");
