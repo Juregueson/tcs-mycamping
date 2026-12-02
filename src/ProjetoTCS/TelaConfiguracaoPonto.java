@@ -44,7 +44,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
                 txtLocalizacao.setText(rs.getString("dsEndereco"));
                 txaDescricao.setText(rs.getString("dsDescricao"));
                 txtContato.setText(rs.getString("nmContato"));
-                txtLatidude.setText(String.valueOf(rs.getDouble("dbLatidude")));
+                txtLatitude.setText(String.valueOf(rs.getDouble("dbLatitude")));
                 txtLongitude.setText(String.valueOf(rs.getDouble("dbLongitude")));
                 ckbAgendamento.setSelected(rs.getBoolean("bnAgendamento"));
 
@@ -175,7 +175,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
 
         if (strCNPJ.isEmpty() || strNome.isEmpty() || strLocalizacao.isEmpty() || strDescricao.isEmpty()
                 || strContato.isEmpty() || carac.isEmpty()
-                || txtLatidude.getText().isEmpty() || txtLongitude.getText().isEmpty()) {
+                || txtLatitude.getText().isEmpty() || txtLongitude.getText().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Campos OBRIGATÓRIOS NÃO informados!");
             return;
         }
@@ -194,7 +194,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         
         double dbLatitude, dbLongitude;
         try {
-            dbLatitude = Double.parseDouble(txtLatidude.getText().trim().replace(",", "."));
+            dbLatitude = Double.parseDouble(txtLatitude.getText().trim().replace(",", "."));
             dbLongitude = Double.parseDouble(txtLongitude.getText().trim().replace(",", "."));
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Latitude/longitude inválidas!");
@@ -203,7 +203,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
 
         String sql = "UPDATE `dbaustra`.`t_pontos` SET `cdCNPJ`=?, `dsNome`=?, `dsEndereco`=?, "
                    + "`dsCaracteristicas`=?, `dsDescricao`=?, `nmContato`=?, `bnAgendamento`=?, "
-                   + "`dbLatidude`=?, `dbLongitude`=? "
+                   + "`dbLatitude`=?, `dbLongitude`=? "
                    + "WHERE `cdPontoPK`=? AND `t_usuarios_cdUsuarioPK`=?";
 
         try {
@@ -329,7 +329,6 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     public TelaConfiguracaoPonto() {
         initComponents();
         conexao = AcessoDados.conector();
-        carregaPonto(cdPonto);
         scpCadastroPonto.getVerticalScrollBar().setUnitIncrement(16);
         lblFotos.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         lblFotos.setHorizontalAlignment(SwingConstants.CENTER);
@@ -357,7 +356,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         txtNome = new javax.swing.JTextField();
         txtCNPJ = new javax.swing.JTextField();
         txtContato = new javax.swing.JTextField();
-        txtLatidude = new javax.swing.JTextField();
+        txtLatitude = new javax.swing.JTextField();
         txtLongitude = new javax.swing.JTextField();
         btnRetornar = new javax.swing.JButton();
         btnConfirmar = new javax.swing.JButton();
@@ -420,11 +419,11 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         txtContato.addActionListener(this::txtContatoActionPerformed);
         pnCadastroPonto.add(txtContato, new org.netbeans.lib.awtextra.AbsoluteConstraints(60, 280, 380, 50));
 
-        txtLatidude.setBackground(new java.awt.Color(252, 247, 232));
-        txtLatidude.setHorizontalAlignment(javax.swing.JTextField.CENTER);
-        txtLatidude.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
-        txtLatidude.addActionListener(this::txtLatidudeActionPerformed);
-        pnCadastroPonto.add(txtLatidude, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 190, 380, 50));
+        txtLatitude.setBackground(new java.awt.Color(252, 247, 232));
+        txtLatitude.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtLatitude.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0), 2));
+        txtLatitude.addActionListener(this::txtLatitudeActionPerformed);
+        pnCadastroPonto.add(txtLatitude, new org.netbeans.lib.awtextra.AbsoluteConstraints(460, 190, 380, 50));
 
         txtLongitude.setBackground(new java.awt.Color(252, 247, 232));
         txtLongitude.setHorizontalAlignment(javax.swing.JTextField.CENTER);
@@ -616,9 +615,9 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
         fazAtualizacao();
     }//GEN-LAST:event_btnConfirmarActionPerformed
 
-    private void txtLatidudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLatidudeActionPerformed
+    private void txtLatitudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLatitudeActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtLatidudeActionPerformed
+    }//GEN-LAST:event_txtLatitudeActionPerformed
 
     private void txtLongitudeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLongitudeActionPerformed
         // TODO add your handling code here:
@@ -683,7 +682,7 @@ public class TelaConfiguracaoPonto extends javax.swing.JFrame {
     private javax.swing.JTextArea txaDescricao;
     private javax.swing.JTextField txtCNPJ;
     private javax.swing.JTextField txtContato;
-    private javax.swing.JTextField txtLatidude;
+    private javax.swing.JTextField txtLatitude;
     private javax.swing.JTextField txtLocalizacao;
     private javax.swing.JTextField txtLongitude;
     private javax.swing.JTextField txtNome;

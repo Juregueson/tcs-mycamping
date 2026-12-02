@@ -315,7 +315,13 @@ public class TelaHome extends javax.swing.JFrame {
 
     private void mniConfigPontoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniConfigPontoActionPerformed
         // TODO add your handling code here:
+        int cdPonto = buscaPontoDoUsuario();
+        if (cdPonto == 0) {
+            JOptionPane.showMessageDialog(this, "Você ainda não possui um ponto cadastrado!");
+            return;
+        }
         TelaConfiguracaoPonto tlConfigPonto = new TelaConfiguracaoPonto();
+        tlConfigPonto.carregaPonto(cdPonto);
         tlConfigPonto.setVisible(true);
     }//GEN-LAST:event_mniConfigPontoActionPerformed
 
